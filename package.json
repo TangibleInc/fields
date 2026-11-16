@@ -110,7 +110,7 @@
     "refractor": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "rollup-plugin-visualizer": "^5.14.0",
-    "sass": "1.91.0",
+    "sass": "1.108.2",
     "storybook": "^10.6.2",
     "testra": "^2.1.5",
     "tinymce": "^4.9.11",

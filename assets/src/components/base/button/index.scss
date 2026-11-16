@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 .tf-button-primary,
 .tf-button-action,
 .tf-button-danger {
@@ -95,7 +97,7 @@ $icons: (
 );
 
 @each $icon in $icons {  
-  .tf-button-icon-#{map-get($icon, 'name')} {
+  .tf-button-icon-#{map.get($icon, 'name')} {
     display: flex;
     cursor: pointer;
     justify-content: center;
@@ -106,7 +108,7 @@ $icons: (
     border: none;
 
     &::after {
-      content: map-get($icon, 'icon');
+      content: map.get($icon, 'icon');
     }
   }
 }
