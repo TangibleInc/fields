@@ -49,8 +49,25 @@ export default {
     },
 
     /**
-     * Style: One stylesheet per context
+     * Example
      */
+    {
+      src: 'assets/src/example/index.ts',
+      dest: 'assets/build/example.min.js',
+      react: 'wp',
+    },
+  ],
+  /**
+   * Styles are built by Vite, and not by the roller: the roller uses its own
+   * version of sass (1.69.5), so the version from package.json would be ignored
+   *
+   * The list is kept here with the same format as the build tasks, and is
+   * read by vite.config.js
+   *
+   * @see https://github.com/TangibleInc/fields/pull/98#issuecomment-6297745665
+   * @see https://github.com/TangibleInc/tangible-roller/blob/main/package.json
+   */
+  styles: [
     {
       src: 'assets/src/contexts/default/index.scss',
       dest: 'assets/build/default/index.min.css'
@@ -66,15 +83,6 @@ export default {
     {
       src: 'assets/src/contexts/beaver-builder/index.scss',
       dest: 'assets/build/beaver-builder/index.min.css'
-    },
-
-    /**
-     * Example
-     */
-    {
-      src: 'assets/src/example/index.ts',
-      dest: 'assets/build/example.min.js',
-      react: 'wp',
     },
     {
       src: 'assets/src/example/index.scss',
