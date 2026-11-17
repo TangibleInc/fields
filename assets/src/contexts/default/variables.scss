@@ -69,7 +69,7 @@ $button-color--focus: var(--tf-legacy-button-color--focus, #31609e);
 
 $section-padding: $global-spacer-sm $global-spacer-md;
 $section-border: var(--tf-legacy-section-border, 1px solid #a7b1bb);
-$section-border-radius: $global-border-radius;
+$section-border-radius: var(--tf-legacy-section-border-radius, $global-border-radius);
 $section-background: var(--tf-legacy-section-background, #fff);
 
 $popover-index: var(--tf-legacy-popover-index, 900);

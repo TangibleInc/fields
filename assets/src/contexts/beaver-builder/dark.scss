@@ -29,58 +29,12 @@
   --tf-legacy-popover-index: 9000000;
   --tf-legacy-section-background: #181b20;
   --tf-legacy-section-border: 1px solid #23282d;
+  --tf-legacy-section-field-border-color: #7d8690;
 }
 
 @import './common-variables.scss';
 @import '../default/mixins.scss';
 @import './common-mixins.scss';
-
-// We only need to defined the mixins we need to overwrite
-@mixin button {
-  background: $button-background;
-  border: $button-border;
-  border-radius: $button-border-radius;
-  color: $button-color;
-  fill: $button-color;
-  padding: $button-padding;
-  height: calc($button-height - $button-border-size * 2); // Remove border
-  cursor: pointer;
-  box-shadow: $button-box-shadow;
-  font-family: var(--fl-builder-font-family);
-  font-size: $button-font-size;
-  font-style: normal;
-  font-weight: $button-font-weight;
-  line-height: 1;
-  margin: 0;
-  padding: 0 $global-spacer-lg;
-  text-align: center;
-  transition-property: background-color,width;
-  transition-duration: .2s;
-  
-  &:hover {
-    background: $button-background--hover;
-    border-color: $button-border-color--hover;
-    color: $button-color--hover;
-  }
-  &:focus {
-    background: $button-background--focus;
-    border-color: $button-border-color--focus;
-    color: $button-color--focus;
-  }
-}
-
-@mixin section {
-  border-radius: $section-border-radius;
-  background: $section-background;
-  box-shadow: $field-box-shadow;
-  
-  input, select {
-    box-shadow: unset;
-    border-color: #7d8690 !important;
-  }
-}
-
-$beaver-text-color: var(--tf-legacy-beaver-text-color);
 
 .tf-dynamic-text-input > .cm-editor {
   & .cm-line{

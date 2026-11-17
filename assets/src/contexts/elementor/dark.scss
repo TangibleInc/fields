@@ -24,43 +24,8 @@ $field-editor-border: var(--tf-legacy-field-editor-border);
   --tf-legacy-label-spacer: 6px;
   --tf-legacy-section-background: #34383c;
   --tf-legacy-section-border: 1px solid #64666a;
+  --tf-legacy-section-border-radius: 0;
 }
 
 @import '../default/mixins.scss';
-
-// We only need to defined the mixins we need to overwrite
-@mixin label {
-  display: inline-block;
-  color: $label-font-color;
-  font-size: $label-font-size;
-  font-style: $label-font-style;
-  font-weight: $label-font-weight;
-  margin-bottom: $label-spacer;
-}
-
-@mixin description {
-  color: $description-font-color;
-  font-size: $description-font-size;
-  font-style: $description-font-style;
-  font-weight: $description-font-weight;
-}
-
-@mixin button {
-  background: $button-background;
-  border: $button-border;
-  border-radius: $button-border-radius;
-  color: $button-color;
-  padding: $button-padding;
-  height: calc($button-height - $button-border-size * 2); // Remove border
-  cursor: pointer;
-
-  &:hover{
-    background: $button-background--hover;
-    color: $button-color--hover;
-  }
-}
-
-@mixin section {
-  border: $section-border;
-  background: $section-background;
-}
+@import './common-mixins.scss';

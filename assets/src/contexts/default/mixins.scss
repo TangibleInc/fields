@@ -34,15 +34,6 @@
   margin-bottom: $label-spacer;
 }
 
-@mixin description {
-  color: $description-font-color;
-  font-size: $description-font-size;
-  font-style: $description-font-style;
-  font-weight: $description-font-weight;
-  margin-top: $description-margin-top;
-  margin-bottom: $description-margin-bottom;
-}
-
 @mixin button {
   box-sizing: border-box;
   background: $button-background;
