@@ -1,17 +1,34 @@
 @import '../default/variables.scss';
 
-// We only need to define the variables we need to overwrite 
-
-$button-color: #676f7a;
-$button-background: #e7ebef;
-
-$button-background--hover: #dadfe5;
-$button-border-color--hover: transparent;
-$button-color--hover: $button-color;
-
-$button-background--focus: $button-background--hover;
-$button-border-color--focus: $global-theme-color;
-$button-color--focus: $button-color;
+// We only need to define the properties we need to overwrite
+& {
+  --tf-legacy-beaver-text-color: black;
+  --tf-legacy-button-background: #e7ebef;
+  --tf-legacy-button-background--focus: #dadfe5;
+  --tf-legacy-button-background--hover: #dadfe5;
+  --tf-legacy-button-border: solid 2px transparent;
+  --tf-legacy-button-border-color: transparent;
+  --tf-legacy-button-border-color--focus: var(--fl-builder-accent-color, #00a0d2);
+  --tf-legacy-button-border-color--hover: transparent;
+  --tf-legacy-button-border-radius: 2px;
+  --tf-legacy-button-border-size: 2px;
+  --tf-legacy-button-color: #676f7a;
+  --tf-legacy-button-color--focus: #676f7a;
+  --tf-legacy-button-color--hover: #676f7a;
+  --tf-legacy-button-height: 33px;
+  --tf-legacy-field-border: 1px solid transparent;
+  --tf-legacy-field-border-color: transparent;
+  --tf-legacy-field-border-color-faded: rgba(0, 0, 0, 0.5);
+  --tf-legacy-field-box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.12);
+  --tf-legacy-field-focus-color: var(--fl-builder-accent-color, #00a0d2);
+  --tf-legacy-field-height: 36px;
+  --tf-legacy-field-padding: 0 12px;
+  --tf-legacy-field-padding-horizontal: 12px;
+  --tf-legacy-field-padding-vertical: 0px;
+  --tf-legacy-global-theme-color-lighter-05: #99E7FF;
+  --tf-legacy-popover-index: 9000000;
+  --tf-legacy-section-border: 1px solid #23282d;
+}
 
 @import './common-variables.scss';
 @import '../default/mixins.scss';
@@ -25,7 +42,7 @@ $button-color--focus: $button-color;
   color: $button-color;
   fill: $button-color;
   padding: $button-padding;
-  height: calc(#{$button-height} - #{$button-border-size *  2}); // Remove border
+  height: calc($button-height - $button-border-size * 2); // Remove border
   cursor: pointer;
   box-shadow: $button-box-shadow;
   font-family: var(--fl-builder-font-family);
@@ -62,7 +79,7 @@ $button-color--focus: $button-color;
   }
 }
 
-$beaver-text-color: black;
+$beaver-text-color: var(--tf-legacy-beaver-text-color);
 
 .tf-dynamic-text-input > .cm-editor  {
   & .cm-content {

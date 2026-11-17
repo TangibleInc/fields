@@ -20,7 +20,7 @@
     }
 
     &:not(:first-child) {
-      margin-left: (-$button-border-size);
+      margin-left: calc(-1 * $button-border-size);
     }
 
     &:last-child {

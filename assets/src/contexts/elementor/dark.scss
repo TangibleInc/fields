@@ -1,29 +1,30 @@
 @import '../default/variables.scss';
 
-// We only need to define the variables we need to overwrite 
-$field-padding-vertical: 0; 
-$field-padding-horizontal: 12px; 
-$field-padding: $field-padding-vertical $field-padding-horizontal;
-$field-border: 1px solid #64666a;
-$field-background: #34383c;
+$field-editor-border: var(--tf-legacy-field-editor-border);
 
-$field-editor-border: 2px solid rgba(255, 255, 255, 0.2);
-
-$label-spacer: $global-spacer-xs;
-
-$button-background: #34383c;
-$button-border-color: #64666a;
-$button-border: $button-border-type $button-border-size $button-border-color;
-$button-color: #fff;
-$button-background--hover: #64666a;
-$button-border-color--hover: #fff;
-$button-color--hover: #fff;
-
-$section-border-width: 1px;
-$section-border-style: solid;
-$section-border-color: #64666a;
-$section-border: $section-border-width $section-border-style $section-border-color;
-$section-background: #34383c;
+// We only need to define the properties we need to overwrite
+& {
+  --tf-legacy-button-background: #34383c;
+  --tf-legacy-button-background--hover: #64666a;
+  --tf-legacy-button-border: solid 1px #64666a;
+  --tf-legacy-button-border-color: #64666a;
+  --tf-legacy-button-border-color--hover: #fff;
+  --tf-legacy-button-color: #fff;
+  --tf-legacy-button-color--hover: #fff;
+  --tf-legacy-field-background: #34383c;
+  --tf-legacy-field-border: 1px solid #64666a;
+  --tf-legacy-field-editor-border: 2px solid rgba(255, 255, 255, 0.2);
+  --tf-legacy-field-padding: 0 12px;
+  --tf-legacy-field-padding-horizontal: 12px;
+  /**
+   * Without unit, the height of .tf-dynamic-text-input is an invalid calc()
+   * and falls back to auto, which is how it always rendered in this context
+   */
+  --tf-legacy-field-padding-vertical: 0;
+  --tf-legacy-label-spacer: 6px;
+  --tf-legacy-section-background: #34383c;
+  --tf-legacy-section-border: 1px solid #64666a;
+}
 
 @import '../default/mixins.scss';
 
@@ -50,7 +51,7 @@ $section-background: #34383c;
   border-radius: $button-border-radius;
   color: $button-color;
   padding: $button-padding;
-  height: calc(#{$button-height} - #{$button-border-size *  2}); // Remove border
+  height: calc($button-height - $button-border-size * 2); // Remove border
   cursor: pointer;
 
   &:hover{

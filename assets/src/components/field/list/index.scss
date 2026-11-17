@@ -21,7 +21,7 @@
   border: $field-border;
   background: $field-background-secondary;
   border-radius: $field-border-radius;
-  border-color: rgba($field-border-color, 0.5);
+  border-color: $field-border-color-faded;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 
@@ -36,7 +36,7 @@
   height: $field-height;
   background: $field-background;
   border: $field-border;
-  border-color: rgba($field-border-color, 0.5);
+  border-color: $field-border-color-faded;
   border-top: none;
   box-sizing: border-box;
 

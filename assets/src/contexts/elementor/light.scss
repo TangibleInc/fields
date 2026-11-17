@@ -1,18 +1,23 @@
 @import '../default/variables.scss';
 
-// We only need to define the variables we need to overwrite 
-$field-padding-vertical: 0; 
-$field-padding-horizontal: 12px; 
-$field-padding: $field-padding-vertical $field-padding-horizontal;
+$field-editor-border: var(--tf-legacy-field-editor-border);
 
-$field-editor-border: 2px solid rgba(0, 0, 0, 0.2);
-
-$label-spacer: $global-spacer-xs;
-
-$button-background: #eee;
-$button-background--hover: #e2e2e2;
-$button-border-color--hover: transparent;
-$button-color--hover: $button-color;
+// We only need to define the properties we need to overwrite
+& {
+  --tf-legacy-button-background: #eee;
+  --tf-legacy-button-background--hover: #e2e2e2;
+  --tf-legacy-button-border-color--hover: transparent;
+  --tf-legacy-button-color--hover: #505050;
+  --tf-legacy-field-editor-border: 2px solid rgba(0, 0, 0, 0.2);
+  --tf-legacy-field-padding: 0 12px;
+  --tf-legacy-field-padding-horizontal: 12px;
+  /**
+   * Without unit, the height of .tf-dynamic-text-input is an invalid calc()
+   * and falls back to auto, which is how it always rendered in this context
+   */
+  --tf-legacy-field-padding-vertical: 0;
+  --tf-legacy-label-spacer: 6px;
+}
 
 @import '../default/mixins.scss';
 
@@ -39,7 +44,7 @@ $button-color--hover: $button-color;
   border-radius: $button-border-radius;
   color: $button-color;
   padding: $button-padding;
-  height: calc(#{$button-height} - #{$button-border-size *  2}); // Remove border
+  height: calc($button-height - $button-border-size * 2); // Remove border
   cursor: pointer;
 
   &:hover{
