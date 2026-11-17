@@ -1,3 +1,5 @@
+@use '../../../../contexts/legacy' as *;
+
 // Column width for the index badge and the chevron; also the inset of the
 // open row's fields so they line up with the header values
 $advanced-item-index-width: 32px;

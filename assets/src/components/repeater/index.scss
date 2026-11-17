@@ -1,9 +1,10 @@
-@import './common/index.scss';
-@import './layout/advanced/index.scss';
-@import './layout/bare/index.scss';
-@import './layout/block/index.scss';
-@import './layout/tab/index.scss';
-@import './layout/table/index.scss';
+@use './common';
+@use './layout/advanced';
+@use './layout/bare';
+@use './layout/block';
+@use './layout/tab';
+@use './layout/table';
+@use '../../contexts/legacy' as *;
 
 .tf-repeater-actions {
   display: flex;

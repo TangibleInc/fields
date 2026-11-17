@@ -1,5 +1,5 @@
 // We only need to define the properties we need to overwrite
-& {
+@mixin theme {
   --tf-legacy-beaver-text-color: white;
   --tf-legacy-button-background: #2c333a;
   --tf-legacy-button-background--hover: #131a22;
@@ -28,10 +28,10 @@
   --tf-legacy-section-background: #181b20;
   --tf-legacy-section-border: 1px solid #23282d;
   --tf-legacy-section-field-border-color: #7d8690;
-}
 
-.tf-dynamic-text-input > .cm-editor {
-  & .cm-line{
-    caret-color: white;
+  .tf-dynamic-text-input > .cm-editor {
+    & .cm-line{
+      caret-color: white;
+    }
   }
 }

@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-repeater-bulk-actions {
   display: flex;
   justify-content: flex-start;

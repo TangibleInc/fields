@@ -1,3 +1,5 @@
+@use '../default/variables' as *;
+
 // We only need to define the mixins we need to overwrite
 @mixin label {
   display: inline-block;

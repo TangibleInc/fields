@@ -1,5 +1,5 @@
 // We only need to define the properties we need to overwrite
-& {
+@mixin theme {
   --tf-legacy-button-background: #34383c;
   --tf-legacy-button-background--hover: #64666a;
   --tf-legacy-button-border: solid 1px #64666a;

@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-text-area {
   // Legacy textarea only, the TUI textarea has its own style
   textarea:not(.tui-textarea) {

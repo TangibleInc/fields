@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-gradient-container {
   position: relative;
   display: flex;

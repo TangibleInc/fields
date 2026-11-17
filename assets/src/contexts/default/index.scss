@@ -1,9 +1,8 @@
-@import './mixins.scss';
-@import './variables.scss';
+@use 'sass:meta';
 
 .tf-context-default {
-  @import '../../components/index.scss';
+  @include meta.load-css('../../components');
 }
 
-@import '../../themes/default.scss';
-@import '../../lib/prose-mirror/index.scss';
+@include meta.load-css('../../themes/default');
+@include meta.load-css('../../lib/prose-mirror');

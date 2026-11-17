@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-dynamic-field-wrapper.tf-dynamic-wrapper {
 
   // Replace-mode value bar (standalone / buttons-outside): the whole field

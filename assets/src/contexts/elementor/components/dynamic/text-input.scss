@@ -1,3 +1,5 @@
+@use '../../../legacy' as *;
+
 .tf-dynamic-text-input {
     $field-width: 100%;
     width: $field-width;

@@ -1,14 +1,14 @@
-@import '../default/variables.scss';
-@import './common-variables.scss';
-@import '../default/mixins.scss';
-@import './common-mixins.scss';
+@use 'sass:meta';
+@use '../legacy' with ($context: 'beaver-builder');
+@use 'dark';
+@use 'light';
 
 .fl-builder-ui-skin--light .tf-context-beaver-builder {
-  @import './light.scss';
+  @include light.theme;
 }
 
 .fl-builder-ui-skin--dark .tf-context-beaver-builder {
-  @import './dark.scss';
+  @include dark.theme;
 }
 
 /**
@@ -16,13 +16,13 @@
  * change. :is() keeps the specificity of the selectors above.
  */
 :is(.fl-builder-ui-skin--light, .fl-builder-ui-skin--dark) .tf-context-beaver-builder {
-  @import '../../components/index.scss';
+  @include meta.load-css('../../components');
 
-  @import './components/calendar.scss';
-  @import './components/editor.scss';
-  @import './components/modal.scss';
-  @import './components/popover.scss';
-  @import './components/dynamic/text-input.scss';
+  @include meta.load-css('components/calendar');
+  @include meta.load-css('components/editor');
+  @include meta.load-css('components/modal');
+  @include meta.load-css('components/popover');
+  @include meta.load-css('components/dynamic/text-input');
 }
 
 .fl-lightbox form[class*="fl-builder-tangible-module-"] table.fl-form-table {
@@ -30,6 +30,6 @@
   table-layout: fixed;
 }
 
-@import '../../lib/prose-mirror/index.scss';
+@include meta.load-css('../../lib/prose-mirror');
 
-@import '../../themes/beaver-builder.scss';
+@include meta.load-css('../../themes/beaver-builder');

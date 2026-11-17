@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '../../../contexts/legacy' as *;
 
 .tf-button-primary,
 .tf-button-action,

@@ -1,3 +1,5 @@
+@use '../../../legacy' as *;
+
 .tf-panel .tf-panel-header-trigger:hover {
   background: $button-background--hover;
   color: $button-color--hover;

@@ -1,3 +1,5 @@
+@use '../../../legacy' as *;
+
 .tf-dynamic-text-input {
   width: unset;
   min-width: calc($field-width - $field-padding-horizontal * 2);

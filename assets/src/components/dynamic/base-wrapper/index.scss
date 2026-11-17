@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-dynamic-wrapper {
   display: flex;
   position: relative;

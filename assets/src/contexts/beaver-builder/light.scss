@@ -1,5 +1,5 @@
 // We only need to define the properties we need to overwrite
-& {
+@mixin theme {
   --tf-legacy-beaver-text-color: black;
   --tf-legacy-button-background: #e7ebef;
   --tf-legacy-button-background--focus: #dadfe5;
@@ -27,13 +27,13 @@
   --tf-legacy-popover-index: 9000000;
   --tf-legacy-section-border: 1px solid #23282d;
   --tf-legacy-section-field-border-color: #e6eaed;
-}
 
-.tf-dynamic-text-input > .cm-editor  {
-  & .cm-content {
-    padding: 12px;
-  }
-  & .cm-line {
-    caret-color: black;
+  .tf-dynamic-text-input > .cm-editor  {
+    & .cm-content {
+      padding: 12px;
+    }
+    & .cm-line {
+      caret-color: black;
+    }
   }
 }

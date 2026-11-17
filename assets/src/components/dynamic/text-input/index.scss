@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-dynamic-text-input {
   @include field;
   height: calc($field-height - $field-padding-vertical * 2);

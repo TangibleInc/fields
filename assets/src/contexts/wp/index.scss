@@ -1,6 +1,4 @@
-@import '../default/variables.scss';
-
-@import '../default/mixins.scss';
+@use 'sass:meta';
 
 .tf-context-wp {
   // We only need to define the properties we need to overwrite
@@ -22,8 +20,8 @@
   --tf-legacy-label-font-size: 14px;
   --tf-legacy-label-font-weight: 600;
 
-  @import '../../components/index.scss';
+  @include meta.load-css('../../components');
 }
 
-@import '../../themes/wp.scss';
-@import '../../lib/prose-mirror/index.scss';
+@include meta.load-css('../../themes/wp');
+@include meta.load-css('../../lib/prose-mirror');

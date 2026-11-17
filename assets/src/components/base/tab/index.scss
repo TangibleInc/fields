@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 // Tabbed sections on TUI Tabs (underline). The container carries the surface
 // and border; the header is a flex row holding TUI's tablist and, for the tab
 // repeater, the item actions

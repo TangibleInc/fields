@@ -1,7 +1,9 @@
-&.tf-border .tf-border-container {
-  display: block;
-}
+.tf-deprecated-control {
+  &.tf-border .tf-border-container {
+    display: block;
+  }
 
-.tf-border-dimensions-container {
-  margin: 0 0 5px 0;
+  .tf-border-dimensions-container {
+    margin: 0 0 5px 0;
+  }
 }
