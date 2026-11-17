@@ -1,5 +1,3 @@
-@import '../default/variables.scss';
-
 // We only need to define the properties we need to overwrite
 & {
   --tf-legacy-beaver-text-color: white;
@@ -32,13 +30,8 @@
   --tf-legacy-section-field-border-color: #7d8690;
 }
 
-@import './common-variables.scss';
-@import '../default/mixins.scss';
-@import './common-mixins.scss';
-
 .tf-dynamic-text-input > .cm-editor {
   & .cm-line{
     caret-color: white;
   }
 }
-

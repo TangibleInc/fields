@@ -1,18 +1,21 @@
+@import '../default/variables.scss';
+@import './common-variables.scss';
+@import '../default/mixins.scss';
+@import './common-mixins.scss';
+
 .fl-builder-ui-skin--light .tf-context-beaver-builder {
   @import './light.scss';
-
-  @import '../../components/index.scss';
-
-  @import './components/calendar.scss';
-  @import './components/editor.scss';
-  @import './components/modal.scss';
-  @import './components/popover.scss';
-  @import './components/dynamic/text-input.scss';
 }
 
 .fl-builder-ui-skin--dark .tf-context-beaver-builder {
   @import './dark.scss';
+}
 
+/**
+ * Components are the same for both skins, only the properties above
+ * change. :is() keeps the specificity of the selectors above.
+ */
+:is(.fl-builder-ui-skin--light, .fl-builder-ui-skin--dark) .tf-context-beaver-builder {
   @import '../../components/index.scss';
 
   @import './components/calendar.scss';
