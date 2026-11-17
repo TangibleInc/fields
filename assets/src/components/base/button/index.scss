@@ -86,7 +86,7 @@
  * --_bg variable, so pinning background directly would disable hover.
  */
 button.tui-button.is-theme-secondary.is-style-outline {
-  --tui-button-bg: #{$field-background};
+  --tui-button-bg: var(--tui-input-bg, var(--tui-color-bg-surface));
 }
 
 /* Icons */

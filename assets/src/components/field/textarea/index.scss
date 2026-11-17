@@ -1,5 +1,6 @@
 .tf-text-area {
-  textarea {
+  // Legacy textarea only, the TUI textarea has its own style
+  textarea:not(.tui-textarea) {
     @include field;
 
     width: 100%;
