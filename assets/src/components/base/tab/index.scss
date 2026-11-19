@@ -104,7 +104,7 @@ $tab-content-inset: 32px;
 
     .tf-switch-label {
       width: fit-content;
-      height: $field-height;
+      height: var(--tui-control-height-md, 40px);
 
       .tf-switch-element,
       .tf-switch-element-selected {

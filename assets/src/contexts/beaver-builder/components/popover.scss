@@ -1,5 +1,3 @@
-@use '../common-variables' as *;
-
 .tf-popover {
-  color: $beaver-text-color;
+  color: var(--tui-color-fg);
 }

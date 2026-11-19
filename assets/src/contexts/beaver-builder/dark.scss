@@ -1,7 +1,7 @@
 // We only need to define the properties we need to overwrite
 @mixin theme {
-  --tf-legacy-beaver-text-color: white;
   --tf-legacy-button-background: #2c333a;
+  --tf-legacy-button-background--focus: white;
   --tf-legacy-button-background--hover: #131a22;
   --tf-legacy-button-border: solid 2px transparent;
   --tf-legacy-button-border-color: transparent;
@@ -13,17 +13,21 @@
   --tf-legacy-button-color--focus: #a7b1bb;
   --tf-legacy-button-color--hover: #a7b1bb;
   --tf-legacy-button-height: 33px;
+  --tf-legacy-button-primary-text: currentColor;
   --tf-legacy-field-background: #181b20;
+  --tf-legacy-field-background-secondary: #F0F0F0;
   --tf-legacy-field-border: 1px solid transparent;
   --tf-legacy-field-border-color: transparent;
   --tf-legacy-field-border-color-faded: rgba(0, 0, 0, 0.5);
   --tf-legacy-field-box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.12);
   --tf-legacy-field-focus-color: var(--fl-builder-accent-color, #00a0d2);
-  --tf-legacy-field-height: 36px;
   --tf-legacy-field-padding: 0 12px;
   --tf-legacy-field-padding-horizontal: 12px;
   --tf-legacy-field-padding-vertical: 0px;
+  --tf-legacy-global-context-destructive: #CC1818;
   --tf-legacy-global-theme-color-lighter-05: #99E7FF;
+  --tf-legacy-global-theme-gray-30: #8c8f94;
+  --tf-legacy-global-theme-gray-40: #7d8690;
   --tf-legacy-popover-index: 9000000;
   --tf-legacy-section-background: #181b20;
   --tf-legacy-section-border: 1px solid #23282d;

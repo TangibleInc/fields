@@ -23,7 +23,7 @@
     gap: $global-spacer-sm;
 
     .tf-button-action {
-      height: $field-height;
+      height: var(--tui-control-height-md, 40px);
     }
   }
 

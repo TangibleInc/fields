@@ -7,6 +7,6 @@
 
 .tf-description {
   display: flex;
-  margin-top: $description-margin-top;
+  margin-top: var(--tui-spacing-xs);
   margin-bottom: $description-margin-bottom;
 }

@@ -29,7 +29,7 @@
 }
 
 .tf-button-primary {
-  background-color: $button-primary-color;
+  background-color: var(--tui-theme-primary-base, #4b84ce);
   color: $button-primary-text;
 }
 
@@ -72,7 +72,7 @@
 }
 
 .tf-button-text-primary {
-  color: $button-primary-color;
+  color: var(--tui-theme-primary-base, #4b84ce);
 }
 
 /**
@@ -103,8 +103,8 @@ $icons: (
     cursor: pointer;
     justify-content: center;
     align-items: center;
-    width: $field-height;
-    height: $field-height;
+    width: var(--tui-control-height-md, 40px);
+    height: var(--tui-control-height-md, 40px);
     background: transparent;
     border: none;
 

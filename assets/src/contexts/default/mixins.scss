@@ -7,7 +7,7 @@ $context: 'default' !default;
 
 @mixin field {
   padding: $field-padding;
-  height: $field-height;
+  height: var(--tui-control-height-md, 40px);
   width: $field-width;
   border: $field-border;
   border-radius: $field-border-radius;

@@ -114,7 +114,7 @@
     flex: 1 1 auto;
     gap: $global-spacer-sm;
     box-sizing: border-box;
-    min-height: $field-height;
+    min-height: var(--tui-control-height-md, 40px);
     padding: var(--tui-spacing-xxs) $field-padding-horizontal;
     background-color: var(--tui-input-bg, var(--tui-color-bg-surface));
     border: var(--tui-border-width, 1px) solid var(--tui-input-border, var(--tui-color-border));

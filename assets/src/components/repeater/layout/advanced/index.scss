@@ -45,7 +45,7 @@ $advanced-row-padding: var(--tui-spacing-sm, 12px) var(--tui-spacing-md, 16px);
   border-radius: $advanced-radius $advanced-radius 0 0;
 
   .tf-repeater-advanced-header-item {
-    height: $field-height;
+    height: var(--tui-control-height-md, 40px);
     @include label;
     margin-bottom: 0;
     font-weight: var(--tui-typography-weight-semibold, 600);

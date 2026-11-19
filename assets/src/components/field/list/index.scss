@@ -28,14 +28,14 @@
   border-bottom-right-radius: 0;
 
   label {
-    height: $field-height;
+    height: var(--tui-control-height-md, 40px);
     margin: 0;
   }
 }
 
 .tf-list-item {
   width: $field-width;
-  height: $field-height;
+  height: var(--tui-control-height-md, 40px);
   background: $field-background;
   border: $field-border;
   border-color: $field-border-color-faded;
@@ -65,6 +65,6 @@
   }
 
   > button {
-    height: $field-height;
+    height: var(--tui-control-height-md, 40px);
   }
 }

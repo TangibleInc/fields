@@ -9,7 +9,7 @@
     display: flex;
     align-items: center;
     flex: 1 1 auto;
-    min-height: $field-height;
+    min-height: var(--tui-control-height-md, 40px);
     padding: var(--tui-spacing-xxs) $field-padding-horizontal;
     box-sizing: border-box;
     background: var(--tui-theme-primary-subtlest, rgba(99, 102, 241, 0.12));

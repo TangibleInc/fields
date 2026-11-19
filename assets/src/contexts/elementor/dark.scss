@@ -1,15 +1,24 @@
 // We only need to define the properties we need to overwrite
 @mixin theme {
   --tf-legacy-button-background: #34383c;
+  --tf-legacy-button-background--focus: white;
   --tf-legacy-button-background--hover: #64666a;
   --tf-legacy-button-border: solid 1px #64666a;
   --tf-legacy-button-border-color: #64666a;
+  --tf-legacy-button-border-color--focus: #31609e;
   --tf-legacy-button-border-color--hover: #fff;
+  --tf-legacy-button-border-radius: 4px;
   --tf-legacy-button-color: #fff;
+  --tf-legacy-button-color--focus: #31609e;
   --tf-legacy-button-color--hover: #fff;
+  --tf-legacy-button-primary-text: currentColor;
   --tf-legacy-field-background: #34383c;
+  --tf-legacy-field-background-secondary: #F0F0F0;
   --tf-legacy-field-border: 1px solid #64666a;
+  --tf-legacy-field-border-color: #8c8f94;
+  --tf-legacy-field-border-color-faded: rgba(140, 143, 148, 0.5);
   --tf-legacy-field-editor-border: 2px solid rgba(255, 255, 255, 0.2);
+  --tf-legacy-field-focus-color: #4b84ce;
   --tf-legacy-field-padding: 0 12px;
   --tf-legacy-field-padding-horizontal: 12px;
   /**
@@ -17,6 +26,10 @@
    * and falls back to auto, which is how it always rendered in this context
    */
   --tf-legacy-field-padding-vertical: 0;
+  --tf-legacy-global-context-destructive: #CC1818;
+  --tf-legacy-global-theme-color-lighter-05: #E2E7FF;
+  --tf-legacy-global-theme-gray-30: #8c8f94;
+  --tf-legacy-global-theme-gray-40: #7d8690;
   --tf-legacy-label-spacer: 6px;
   --tf-legacy-section-background: #34383c;
   --tf-legacy-section-border: 1px solid #64666a;
