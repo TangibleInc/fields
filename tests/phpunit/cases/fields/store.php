@@ -22,6 +22,38 @@ class Store_TestCase extends TF_UnitTestCase {
     $fields->registered_fields = [];
   }
 
+  public function tearDown(): void {
+    wp_set_current_user(0);
+    $_GET = [];
+    $_POST = [];
+    $_REQUEST = [];
+    parent::tearDown();
+  }
+
+  /**
+   * Log in as a new user with $role and put a valid AJAX nonce in the request.
+   */
+  private function ajax_as(string $role): void {
+    wp_set_current_user(self::factory()->user->create(['role' => $role]));
+    $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
+  }
+
+  /**
+   * A memory-backed field holding $value, readable from PHP by anyone (the
+   * "always_allow" a front-end or cron read needs), plus $permissions.
+   */
+  private function register_public_field(string $name, $value, array $permissions = [], array $args = []): void {
+    tangible_fields()->register_field($name, array_merge(
+      tangible_fields()->_store_callbacks['memory'](),
+      tangible_fields()->_permission_callbacks($permissions + [
+        'store' => 'always_allow',
+        'fetch' => 'always_allow',
+      ]),
+      $args
+    ));
+    tangible_fields()->store_value($name, $value);
+  }
+
   public function test_fields_store_store_callbacks_memory() {
     tangible_fields()->register_field('test', 
       [ 'permission_callback' => '__return_true' ] 
@@ -301,10 +333,12 @@ class Store_TestCase extends TF_UnitTestCase {
 
   public function test_fields_store_ajax_registered() {
     $this->assertEquals(10, has_action('wp_ajax_tangible_fields_store', [tangible_fields(), '_ajax_store_callback']), 'AJAX is not registered');
-    $this->assertEquals(10, has_action('wp_ajax_nopriv_tangible_fields_store', [tangible_fields(), '_ajax_store_callback']), 'AJAX is not registered');
-
     $this->assertEquals(10, has_action('wp_ajax_tangible_fields_fetch', [tangible_fields(), '_ajax_fetch_callback']), 'AJAX is not registered');
-    $this->assertEquals(10, has_action('wp_ajax_nopriv_tangible_fields_fetch', [tangible_fields(), '_ajax_fetch_callback']), 'AJAX is not registered');
+  }
+
+  public function test_fields_store_ajax_not_registered_for_logged_out_users() {
+    $this->assertFalse(has_action('wp_ajax_nopriv_tangible_fields_store'), 'Logged-out store must not be registered');
+    $this->assertFalse(has_action('wp_ajax_nopriv_tangible_fields_fetch'), 'Logged-out fetch must not be registered');
   }
 
   public function test_fields_store_ajax_store_errors() {
@@ -325,8 +359,10 @@ class Store_TestCase extends TF_UnitTestCase {
 
     tangible_fields()->register_field('test', [
       'type' => 'text',
+      'permission_callback_ajax_store' => '__return_true',
     ]);
 
+    $this->ajax_as('administrator');
     $response = tangible_fields()->_ajax_store_callback();
 
     $this->assertEquals([
@@ -338,11 +374,14 @@ class Store_TestCase extends TF_UnitTestCase {
   }
 
   public function test_fields_store_ajax_store() {
+    $this->ajax_as('administrator');
+
     tangible_fields()->register_field('test', array_merge(
       tangible_fields()->_store_callbacks['memory'](),
       tangible_fields()->_permission_callbacks([
         'store' => 'always_allow',
         'fetch' => 'always_allow',
+        'ajax_store' => ['user_can', 'manage_options'],
       ]),
       [
         'validation_callbacks' => [
@@ -377,6 +416,7 @@ class Store_TestCase extends TF_UnitTestCase {
       tangible_fields()->_permission_callbacks([
         'store' => 'always_allow',
         'fetch' => 'always_allow',
+        'ajax_store' => ['user_can', 'manage_options'],
       ])
     ));
 
@@ -405,8 +445,10 @@ class Store_TestCase extends TF_UnitTestCase {
 
     tangible_fields()->register_field('test', [
       'type' => 'text',
+      'permission_callback_ajax_fetch' => '__return_true',
     ]);
 
+    $this->ajax_as('administrator');
     $response = tangible_fields()->_ajax_fetch_callback();
 
     $this->assertEquals([
@@ -433,11 +475,14 @@ class Store_TestCase extends TF_UnitTestCase {
   }
 
   public function test_fields_store_ajax_fetch() {
+    $this->ajax_as('administrator');
+
     tangible_fields()->register_field('test', array_merge(
       tangible_fields()->_store_callbacks['memory'](),
       tangible_fields()->_permission_callbacks([
         'store' => 'always_allow',
         'fetch' => 'always_allow',
+        'ajax_fetch' => ['user_can', 'manage_options'],
       ])
     ));
 
@@ -452,6 +497,134 @@ class Store_TestCase extends TF_UnitTestCase {
     ], $response);
 
     unset($_GET['name']);
+  }
+
+  /**
+   * The SearchSync case: a value PHP reads for anyone ("fetch" => always_allow)
+   * must not be readable over AJAX unless the field opts in.
+   */
+  public function test_fields_store_ajax_fetch_public_read_is_not_ajax_readable() {
+    $this->register_public_field('test', 'api-key');
+    $_GET['name'] = 'test';
+
+    // Logged out.
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertFalse($response['success']);
+    $this->assertArrayNotHasKey('value', $response);
+
+    // Even an administrator: the field did not opt in to AJAX.
+    $this->ajax_as('administrator');
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertFalse($response['success']);
+    $this->assertArrayNotHasKey('value', $response);
+
+    // PHP reads are unaffected, logged in or not.
+    $this->assertEquals('api-key', tangible_fields()->fetch_value('test'));
+    wp_set_current_user(0);
+    $this->assertEquals('api-key', tangible_fields()->fetch_value('test'));
+  }
+
+  public function test_fields_store_ajax_fetch_logged_out_refused() {
+    $this->register_public_field('test', 'secret', [ 'ajax_fetch' => 'always_allow' ]);
+    $_GET['name'] = 'test';
+    $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
+
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertFalse($response['success']);
+    $this->assertArrayNotHasKey('value', $response);
+  }
+
+  public function test_fields_store_ajax_fetch_requires_nonce() {
+    $this->register_public_field('test', 'secret', [ 'ajax_fetch' => ['user_can', 'manage_options'] ]);
+    $_GET['name'] = 'test';
+    $this->ajax_as('administrator');
+
+    unset($_REQUEST['_wpnonce']);
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertEquals(['success' => false, 'error' => 'Invalid or expired nonce'], $response);
+
+    $_REQUEST['_wpnonce'] = 'not-a-nonce';
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertEquals(['success' => false, 'error' => 'Invalid or expired nonce'], $response);
+  }
+
+  public function test_fields_store_ajax_fetch_subscriber_refused_admin_allowed() {
+    $this->register_public_field('test', 'secret', [ 'ajax_fetch' => ['user_can', 'manage_options'] ]);
+    $_GET['name'] = 'test';
+
+    $this->ajax_as('subscriber');
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertFalse($response['success']);
+    $this->assertArrayNotHasKey('value', $response);
+
+    $this->ajax_as('administrator');
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertEquals(['success' => true, 'error' => null, 'value' => 'secret'], $response);
+  }
+
+  public function test_fields_store_ajax_fetch_also_requires_fetch_permission() {
+    tangible_fields()->register_field('test', array_merge(
+      tangible_fields()->_store_callbacks['memory'](),
+      tangible_fields()->_permission_callbacks([
+        'ajax_fetch' => 'always_allow',
+      ])
+    ));
+    $_GET['name'] = 'test';
+    $this->ajax_as('administrator');
+
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertEquals(['success' => false, 'error' => 'Access denied to fetch value for test'], $response);
+  }
+
+  public function test_fields_store_ajax_store_logged_out_and_subscriber_refused_admin_allowed() {
+    $this->register_public_field('test', 'before', [ 'ajax_store' => ['user_can', 'manage_options'] ]);
+    $_GET['name'] = 'test';
+    $_REQUEST['value'] = 'after';
+
+    // Logged out, even with a nonce.
+    $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
+    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals('before', tangible_fields()->fetch_value('test'));
+
+    $this->ajax_as('subscriber');
+    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals('before', tangible_fields()->fetch_value('test'));
+
+    $this->ajax_as('administrator');
+    unset($_REQUEST['_wpnonce']);
+    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals('before', tangible_fields()->fetch_value('test'));
+
+    $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
+    $this->assertEquals(['success' => true, 'error' => null], tangible_fields()->_ajax_store_callback());
+    $this->assertEquals('after', tangible_fields()->fetch_value('test'));
+  }
+
+  public function test_fields_store_ajax_store_not_opted_in_refused() {
+    $this->register_public_field('test', 'before');
+    $_GET['name'] = 'test';
+    $_REQUEST['value'] = 'after';
+    $this->ajax_as('administrator');
+
+    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals('before', tangible_fields()->fetch_value('test'));
+
+    // PHP writes are unaffected.
+    $this->assertTrue(tangible_fields()->store_value('test', 'after'));
+    $this->assertEquals('after', tangible_fields()->fetch_value('test'));
+  }
+
+  public function test_fields_store_ajax_fetch_never_returns_password_value() {
+    $this->register_public_field('test', 'secret', [ 'ajax_fetch' => 'always_allow' ], [ 'type' => 'password' ]);
+    $_GET['name'] = 'test';
+    $this->ajax_as('administrator');
+
+    $response = tangible_fields()->_ajax_fetch_callback();
+    $this->assertFalse($response['success']);
+    $this->assertArrayNotHasKey('value', $response);
+
+    // PHP can still read it.
+    $this->assertEquals('secret', tangible_fields()->fetch_value('test'));
   }
 
   public function test_fields_fetch_and_store_with_args() {

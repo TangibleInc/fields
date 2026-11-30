@@ -64,10 +64,55 @@ $fields->store_value = function (
 /**
  * AJAX handling.
  *
+ * Fields' own scripts never call these endpoints: they exist for plugins that
+ * want to read or write a single field value from the browser. Reading and
+ * writing from PHP goes through fetch_value() and store_value() above, gated by
+ * `permission_callback_fetch` / `permission_callback_store`.
+ *
+ * AJAX access is a separate decision, so that a value PHP must read for anyone
+ * (cron, a visitor's page) is not published over HTTP along with it. A request
+ * is answered only when all of these hold:
+ *
+ *  - the user is logged in (there are no `wp_ajax_nopriv_` handlers),
+ *  - the request carries a valid nonce for the `tangible_fields` action,
+ *    as `_wpnonce` (see wp_create_nonce()),
+ *  - the field opts in with `permission_callback_ajax_fetch` or
+ *    `permission_callback_ajax_store`, which return true for this user,
+ *  - the usual fetch/store permission passes as well.
+ *
+ * A password field's value is never returned, whatever its permissions.
+ *
  * {"success": true, "error": null}
  */
+$fields->ajax_nonce_action = 'tangible_fields';
+
+/**
+ * Check the nonce and the field's AJAX permission for $action (fetch or store).
+ *
+ * @internal
+ * @return true|WP_Error
+ */
+$fields->_ajax_permission = function (
+  string $name,
+  array $field,
+  string $action
+) use ($fields) {
+  if ( ! is_user_logged_in() ) {
+    return new WP_Error( 'tf-no-permission', __( 'You must be logged in' ) );
+  }
+
+  if ( ! check_ajax_referer( $fields->ajax_nonce_action, '_wpnonce', false ) ) {
+    return new WP_Error( 'tf-invalid-nonce', __( 'Invalid or expired nonce' ) );
+  }
+
+  if ( ! ($field["permission_callback_ajax_$action"] ?? '__return_false')($name) ) {
+    return new WP_Error( 'tf-no-permission', sprintf( __( 'Access denied to %1$s value for %2$s' ), $action, $name ) );
+  }
+
+  return true;
+};
+
 add_action( 'wp_ajax_tangible_fields_store', [ $fields, '_ajax_store_callback' ] );
-add_action( 'wp_ajax_nopriv_tangible_fields_store', [ $fields, '_ajax_store_callback' ] );
 $fields->_ajax_store_callback = function (
 ) use ($fields) {
   $name = sanitize_text_field( wp_unslash( $_GET['name'] ?? '' ) );
@@ -76,6 +121,13 @@ $fields->_ajax_store_callback = function (
     return $fields->__send_ajax( [
       'success' => false,
       'error' => sprintf( __( 'Unknown field %1$s' ), $name ),
+    ] );
+  }
+
+  if ( is_wp_error( $error = $fields->_ajax_permission( $name, $field, 'store' ) ) ) {
+    return $fields->__send_ajax( [
+      'success' => false,
+      'error' => $error->get_error_message(),
     ] );
   }
 
@@ -98,7 +150,6 @@ $fields->_ajax_store_callback = function (
  * {"success": true, "error": null, "value": 42}
  */
 add_action( 'wp_ajax_tangible_fields_fetch', [ $fields, '_ajax_fetch_callback' ] );
-add_action( 'wp_ajax_nopriv_tangible_fields_fetch', [ $fields, '_ajax_fetch_callback' ] );
 $fields->_ajax_fetch_callback = function (
 ) use ($fields) {
   $name = sanitize_text_field( wp_unslash( $_GET['name'] ?? '' ) );
@@ -107,6 +158,24 @@ $fields->_ajax_fetch_callback = function (
     return $fields->__send_ajax( [
       'success' => false,
       'error' => sprintf( __( 'Unknown field %1$s' ), $name ),
+    ] );
+  }
+
+  /**
+   * A password field's stored value must never reach the browser.
+   * @see ./index.php render_field()
+   */
+  if ( ( $field['type'] ?? '' ) === 'password' ) {
+    return $fields->__send_ajax( [
+      'success' => false,
+      'error' => sprintf( __( 'Access denied to fetch value for %1$s' ), $name ),
+    ] );
+  }
+
+  if ( is_wp_error( $error = $fields->_ajax_permission( $name, $field, 'fetch' ) ) ) {
+    return $fields->__send_ajax( [
+      'success' => false,
+      'error' => $error->get_error_message(),
     ] );
   }
 
@@ -218,8 +287,17 @@ $fields->_store_callbacks = [
  *  ...tangible_fields()->_permission_callbacks([
  *    'store' => ['user_can', 'manage_options'],
  *    'fetch' => ['always_allow'],
+ *    'ajax_fetch' => ['user_can', 'manage_options'], // Optional, see AJAX handling above
  *  ]),
  * ]);
+ *
+ * Keys:
+ *
+ *  - fetch: who may read the value through fetch_value() in PHP
+ *  - store: who may write the value through store_value() in PHP
+ *  - ajax_fetch, ajax_store: who may do the same over AJAX. Not set means
+ *    nobody: the AJAX endpoints refuse the field. Logged-out visitors are
+ *    always refused, so `always_allow` here means "any logged-in user".
  *
  * Available callbacks and their parameters:
  *
@@ -235,9 +313,11 @@ $fields->_permission_callbacks = function ($callbacks) {
     // Don't allow by default.
     'permission_callback_store' => '__return_false',
     'permission_callback_fetch' => '__return_false',
+    'permission_callback_ajax_store' => '__return_false',
+    'permission_callback_ajax_fetch' => '__return_false',
   ];
 
-  foreach (['store', 'fetch'] as $action) {
+  foreach (['store', 'fetch', 'ajax_store', 'ajax_fetch'] as $action) {
     if ( empty( $callbacks[$action] ) ) {
       continue;
     }
