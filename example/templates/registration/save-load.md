@@ -5,8 +5,10 @@
   - [Register callbacks](#register-store-and-fetch)
   - [Helpers](#store-and-fetch-helpers)
 - [Permissions callbacks](#permissions)
+  - [What permissions control](#permissions-scope)
   - [Register callbacks](#register-permissions)
   - [Helpers](#permissions-helpers)
+- [Secrets](#secrets)
 - [Validation callbacks](#validation)
 - [Full registration example](#full-registration-example)
 
@@ -91,40 +93,48 @@ $fields->register_field('field-name', [
 
 #### Permissions callbacks {#permissions}
 
-##### Register callbacks {#register-permissions}
+##### What permissions control {#permissions-scope}
 
-To determine if the current user is allowed to store or fetch the field's value, we need to set 2 parameters:
-- `permission_callback_store` - Function that returns `true` if user is allowed to update the field value, `false` otherwise. Takes `$fields_name` as a parameter.
-- `permission_callback_fetch` - Function that returns `true` if user is allowed to read the field value, `false` otherwise. Takes `$fields_name` as a parameter.
+| Permission | Helper key | Controls | If not set |
+| --- | --- | --- | --- |
+| `permission_callback_fetch` | `fetch` | `$fields->fetch_value()`, which `render_field()` also uses to load the value | Denied |
+| `permission_callback_store` | `store` | `$fields->store_value()` | Denied |
+| `permission_callback` | — | Fallback for both of the above | Denied |
 
-If the both read and write require the same permission, you can use a single callback called `permission_callback` instead. 
+These are PHP-side checks. They decide which PHP code paths may read or write a value for the current user. They don't expose anything over HTTP: Fields has no endpoint that reads or writes a field value. The `tangible_fields_fetch` / `tangible_fields_store` AJAX actions were removed in 2026.11.30.
+
+The checks run with whoever is the current user, which is nobody in cron, on a logged-out visitor's page or in WP-CLI. A value that must be read there needs a `fetch` permission that allows it, such as `always_allow`. A value a page reads is then only as private as that page: `render_field()` sends it to the browser, except for a [`secret`](#secrets).
 
 _Note: If the permission callbacks are not defined, fields will always assume that the current user is not allowed to update or read the field value._
+
+##### Register callbacks {#register-permissions}
+
+Each callback takes `$field_name` and returns `true` if the current user is allowed, `false` otherwise.
 
 Here is an example of how to define permissions:
 ```php
 
 /**
  * Different permissions for read and write
- */ 
+ */
 $fields->register_field('field-name', [
   // ....
   'permission_callback_store' => function($field_name) {
-    return is_user_logged_in();
+    return current_user_can('manage_options');
   },
   'permission_callback_fetch' => function($field_name) {
-    return true;
+    return true; // Read from PHP anywhere, including the front end
   },
   // ....
 ]);
 
 /**
  * Same permissions for read and write
- */ 
+ */
 $fields->register_field('field-name', [
   // ....
   'permission_callback' => function($field_name) {
-    return is_user_logged_in();
+    return current_user_can('manage_options');
   },
   // ....
 ]);
@@ -134,36 +144,79 @@ $fields->register_field('field-name', [
 
 Some helpers are available for common cases:
 
-- Always allows
-- Allows if user has one or multiple [wordpress capabilities](https://wordpress.org/documentation/article/roles-and-capabilities/#capabilities)
+- `always_allow`: always allows.
+- `user_can`: allows if the user has one or more [WordPress capabilities](https://wordpress.org/documentation/article/roles-and-capabilities/#capabilities).
 
 Here is an example of how to use both:
 ```php
 
 /**
- * Permissions according to capabilities - Only if user has manage_options capability 
- */ 
+ * Permissions according to capabilities - Only if user has manage_options capability
+ */
 $fields->register_field('field-name', [
   // ....
- $fields->_permission_callbacks([
-    'store' => ['user_can', 'manage_options']  
-    'fetch' => ['user_can', 'manage_options']
-  ])
+  ...$fields->_permission_callbacks([
+    'store' => ['user_can', 'manage_options'],
+    'fetch' => ['user_can', 'manage_options'],
+  ]),
   // ....
 ]);
 
 /**
- * Always allows
- */ 
+ * Readable from PHP on any page (cron, front end), editable by admins
+ */
 $fields->register_field('field-name', [
   // ....
- $fields->_permission_callbacks([
-    'store' => ['always_allow']  
-    'fetch' => ['always_allow']
-  ])
+  ...$fields->_permission_callbacks([
+    'store' => ['user_can', 'manage_options'],
+    'fetch' => ['always_allow'],
+  ]),
   // ....
 ]);
 ```
+
+#### Secrets {#secrets}
+
+For API keys, tokens and other values that must never reach the browser, use the `secret` field type.
+
+- It renders TUI's `SecretInput`. `render_field()` never fetches its value: the browser only learns whether one is set, through `value_is_set`. A `value` passed to it anyway is dropped, with a warning. Plain `text` with a masked input still puts the value in the page source.
+- While a value is stored and nothing has been typed, the input has no `name`, so it's left out of the submission. Save handlers must treat a missing key as "keep the stored value". See the Fields → Secret example page.
+- It is top-level only. Parents that save their subfields as one value (a repeater, a group, tab or accordion that is not `uncontrolled`, dynamic value settings) drop it, with a warning.
+- `password` is a deprecated alias. It is the name the type shipped with in 2026.11.30. It still works, formatted as `secret`, with a deprecation notice.
+
+Reading a secret in PHP:
+
+```php
+$fields->register_field('api_key', [
+  'type' => 'secret',
+  ...$fields->_store_callbacks['options']('my_plugin_'),
+  ...$fields->_permission_callbacks([
+    'store' => ['user_can', 'manage_options'],
+    'fetch' => ['user_can', 'manage_options'],
+  ]),
+]);
+
+// Admin screen: say whether a key is set, never send it.
+// fetch_value() returns a WP_Error when access is denied, which casts to true.
+$stored = $fields->fetch_value('api_key');
+echo $fields->render_field('api_key', [
+  'label'        => 'API key',
+  'value_is_set' => ! is_wp_error($stored) && ! empty($stored),
+]);
+
+// Where the current user passes `fetch`
+$key = $fields->fetch_value('api_key');
+
+// Cron, front end, REST callbacks (no admin logged in): call the
+// field's fetch callback, which skips the permission check
+$key = $fields->get_field('api_key')['fetch_callback']('api_key');
+```
+
+A capability on `fetch` plus `fetch_callback` for userless contexts keeps the permission meaningful. Use `always_allow` only if any code path on the site may read the value.
+
+Use the value server-side only. Don't echo it, localise it into a script, or return it from your own REST or AJAX handlers.
+
+**Older bundled copies.** Fields is bundled by several plugins and only one copy loads: the newest version, or on a version tie, whichever loads last. A copy older than 2026.11.30 still has the public AJAX endpoints, so a field with `always_allow` on `fetch` is readable by anyone. A copy that doesn't know `secret` renders it as an unknown type and fetches its value into the page. Ship 2026.11.30 or later in every plugin that bundles Fields.
 
 #### Validation callbacks {#validation}
 

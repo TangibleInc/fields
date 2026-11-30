@@ -1,6 +1,12 @@
 # Unreleased
 
-- **New field type: `password`** — stored secrets (API keys, tokens) that never reach the browser. Renders TUI's `SecretInput`.
+- **Security (2026.11.30): the `tangible_fields_fetch` and `tangible_fields_store` AJAX actions are removed.** Both answered logged-out requests with no nonce, gated only by the field's `fetch` / `store` permission, which also gates PHP reads. A field registered `'fetch' => ['always_allow']`, so a page or cron job could read it, was readable by anyone at `admin-ajax.php?action=tangible_fields_fetch&name=…`. Fields with `'store' => ['always_allow']` were writable the same way.
+    - `fetch_value()` / `store_value()` in PHP are unchanged. Permissions now control PHP reads and writes only.
+    - **Upgrade every plugin that bundles Fields to 2026.11.30 or later.** Only one copy loads per site: the newest version, or on a version tie, whichever loads last. A single plugin with an older copy can keep the endpoints live.
+    - If your plugin called these actions from JS, it needs its own endpoint, with a nonce and a capability check.
+    - Audit fields registered with `always_allow` that hold anything you wouldn't publish, and rotate any API keys that were stored that way.
+- **`password` field type renamed `secret`.** It renders TUI's `SecretInput`, and TUI's password input is a different component. `password` keeps working as a deprecated alias: it is formatted as `secret`, with an `E_USER_DEPRECATED` notice in PHP. Switch to `'type' => 'secret'`. The wrapper class is now `.tf-secret` (was `.tf-password`). See [Secrets](../example/templates/registration/save-load.md#secrets).
+- **New field type: `password`** (now `secret`, see above) — stored secrets (API keys, tokens) that never reach the browser. Renders TUI's `SecretInput`.
     - The server sends `value_is_set` (a boolean), never the value. A `value` passed to the field is dropped with a warning, and `render_field()` does not call the fetch callback for it at all.
     - While a value is stored and nothing has been typed, the input has no `name`, so the submission has no key for it. Save handlers must treat a missing key as "keep the stored value": an empty string means the field was submitted empty. WordPress's Settings API saves `null` for a missing option unless a `sanitize_callback` maps it back to the stored value.
     - `locked` marks a value defined outside the screen (a `wp-config.php` constant): read-only, with an explanation, and never submitted.
