@@ -80,23 +80,24 @@ $fields->store_value = function (
  *    `permission_callback_ajax_store`, which return true for this user,
  *  - the usual fetch/store permission passes as well.
  *
- * A password field's value is never returned, whatever its permissions.
+ * A field registered with `'type' => 'password'` never has its value returned,
+ * whatever its permissions. The type must be set at registration: a request
+ * never renders the field, so a type passed only to render_field() is unknown
+ * here.
  *
  * {"success": true, "error": null}
  */
 $fields->ajax_nonce_action = 'tangible_fields';
 
 /**
- * Check the nonce and the field's AJAX permission for $action (fetch or store).
+ * Check the request itself: logged in, valid nonce. Runs before the field is
+ * looked up, so a caller without a nonce can't probe which fields exist or
+ * which ones are secrets.
  *
  * @internal
  * @return true|WP_Error
  */
-$fields->_ajax_permission = function (
-  string $name,
-  array $field,
-  string $action
-) use ($fields) {
+$fields->_ajax_verify_request = function () use ($fields) {
   if ( ! is_user_logged_in() ) {
     return new WP_Error( 'tf-no-permission', __( 'You must be logged in' ) );
   }
@@ -105,16 +106,32 @@ $fields->_ajax_permission = function (
     return new WP_Error( 'tf-invalid-nonce', __( 'Invalid or expired nonce' ) );
   }
 
-  if ( ! ($field["permission_callback_ajax_$action"] ?? '__return_false')($name) ) {
-    return new WP_Error( 'tf-no-permission', sprintf( __( 'Access denied to %1$s value for %2$s' ), $action, $name ) );
-  }
-
   return true;
+};
+
+/**
+ * Check the field's AJAX permission for $action (fetch or store).
+ *
+ * @internal
+ */
+$fields->_ajax_permission = function (
+  string $name,
+  array $field,
+  string $action
+) : bool {
+  return (bool) ($field["permission_callback_ajax_$action"] ?? '__return_false')($name);
 };
 
 add_action( 'wp_ajax_tangible_fields_store', [ $fields, '_ajax_store_callback' ] );
 $fields->_ajax_store_callback = function (
 ) use ($fields) {
+  if ( is_wp_error( $error = $fields->_ajax_verify_request() ) ) {
+    return $fields->__send_ajax( [
+      'success' => false,
+      'error' => $error->get_error_message(),
+    ] );
+  }
+
   $name = sanitize_text_field( wp_unslash( $_GET['name'] ?? '' ) );
 
   if ( ! $field = $fields->get_field( $name ) ) {
@@ -124,14 +141,14 @@ $fields->_ajax_store_callback = function (
     ] );
   }
 
-  if ( is_wp_error( $error = $fields->_ajax_permission( $name, $field, 'store' ) ) ) {
+  if ( ! $fields->_ajax_permission( $name, $field, 'store' ) ) {
     return $fields->__send_ajax( [
       'success' => false,
-      'error' => $error->get_error_message(),
+      'error' => sprintf( __( 'Access denied to store value for %1$s' ), $name ),
     ] );
   }
 
-  $value = $_REQUEST['value'] ?? null;
+  $value = isset( $_REQUEST['value'] ) ? wp_unslash( $_REQUEST['value'] ) : null;
 
   if ( is_wp_error( $error = $fields->store_value( $name, $value ) ) ) {
     return $fields->__send_ajax( [
@@ -152,6 +169,13 @@ $fields->_ajax_store_callback = function (
 add_action( 'wp_ajax_tangible_fields_fetch', [ $fields, '_ajax_fetch_callback' ] );
 $fields->_ajax_fetch_callback = function (
 ) use ($fields) {
+  if ( is_wp_error( $error = $fields->_ajax_verify_request() ) ) {
+    return $fields->__send_ajax( [
+      'success' => false,
+      'error' => $error->get_error_message(),
+    ] );
+  }
+
   $name = sanitize_text_field( wp_unslash( $_GET['name'] ?? '' ) );
 
   if ( ! $field = $fields->get_field( $name ) ) {
@@ -172,10 +196,10 @@ $fields->_ajax_fetch_callback = function (
     ] );
   }
 
-  if ( is_wp_error( $error = $fields->_ajax_permission( $name, $field, 'fetch' ) ) ) {
+  if ( ! $fields->_ajax_permission( $name, $field, 'fetch' ) ) {
     return $fields->__send_ajax( [
       'success' => false,
-      'error' => $error->get_error_message(),
+      'error' => sprintf( __( 'Access denied to fetch value for %1$s' ), $name ),
     ] );
   }
 

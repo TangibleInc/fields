@@ -1,6 +1,7 @@
 <?php
 class Store_TestCase extends TF_UnitTestCase {
   public function setUp(): void {
+    parent::setUp();
     $_GET = [];
     $_POST = [];
     $_REQUEST = [];
@@ -342,6 +343,7 @@ class Store_TestCase extends TF_UnitTestCase {
   }
 
   public function test_fields_store_ajax_store_errors() {
+    $this->ajax_as('administrator');
     $response = tangible_fields()->_ajax_store_callback();
 
     $this->assertEquals([
@@ -427,6 +429,7 @@ class Store_TestCase extends TF_UnitTestCase {
   }
 
   public function test_fields_store_ajax_fetch_errors() {
+    $this->ajax_as('administrator');
     $response = tangible_fields()->_ajax_fetch_callback();
 
     $this->assertEquals([
@@ -460,6 +463,7 @@ class Store_TestCase extends TF_UnitTestCase {
   }
 
   public function test_fields_store_ajax_name_is_sanitized() {
+    $this->ajax_as('administrator');
     $_GET['name'] = '<img src=x onerror=alert(1)>test';
 
     foreach ( ['_ajax_fetch_callback', '_ajax_store_callback'] as $callback ) {
@@ -508,15 +512,11 @@ class Store_TestCase extends TF_UnitTestCase {
     $_GET['name'] = 'test';
 
     // Logged out.
-    $response = tangible_fields()->_ajax_fetch_callback();
-    $this->assertFalse($response['success']);
-    $this->assertArrayNotHasKey('value', $response);
+    $this->assertEquals(['success' => false, 'error' => 'You must be logged in'], tangible_fields()->_ajax_fetch_callback());
 
     // Even an administrator: the field did not opt in to AJAX.
     $this->ajax_as('administrator');
-    $response = tangible_fields()->_ajax_fetch_callback();
-    $this->assertFalse($response['success']);
-    $this->assertArrayNotHasKey('value', $response);
+    $this->assertEquals(['success' => false, 'error' => 'Access denied to fetch value for test'], tangible_fields()->_ajax_fetch_callback());
 
     // PHP reads are unaffected, logged in or not.
     $this->assertEquals('api-key', tangible_fields()->fetch_value('test'));
@@ -529,9 +529,7 @@ class Store_TestCase extends TF_UnitTestCase {
     $_GET['name'] = 'test';
     $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
 
-    $response = tangible_fields()->_ajax_fetch_callback();
-    $this->assertFalse($response['success']);
-    $this->assertArrayNotHasKey('value', $response);
+    $this->assertEquals(['success' => false, 'error' => 'You must be logged in'], tangible_fields()->_ajax_fetch_callback());
   }
 
   public function test_fields_store_ajax_fetch_requires_nonce() {
@@ -553,9 +551,7 @@ class Store_TestCase extends TF_UnitTestCase {
     $_GET['name'] = 'test';
 
     $this->ajax_as('subscriber');
-    $response = tangible_fields()->_ajax_fetch_callback();
-    $this->assertFalse($response['success']);
-    $this->assertArrayNotHasKey('value', $response);
+    $this->assertEquals(['success' => false, 'error' => 'Access denied to fetch value for test'], tangible_fields()->_ajax_fetch_callback());
 
     $this->ajax_as('administrator');
     $response = tangible_fields()->_ajax_fetch_callback();
@@ -583,21 +579,50 @@ class Store_TestCase extends TF_UnitTestCase {
 
     // Logged out, even with a nonce.
     $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
-    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals(['success' => false, 'error' => 'You must be logged in'], tangible_fields()->_ajax_store_callback());
     $this->assertEquals('before', tangible_fields()->fetch_value('test'));
 
     $this->ajax_as('subscriber');
-    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals(['success' => false, 'error' => 'Access denied to store value for test'], tangible_fields()->_ajax_store_callback());
     $this->assertEquals('before', tangible_fields()->fetch_value('test'));
 
     $this->ajax_as('administrator');
     unset($_REQUEST['_wpnonce']);
-    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals(['success' => false, 'error' => 'Invalid or expired nonce'], tangible_fields()->_ajax_store_callback());
     $this->assertEquals('before', tangible_fields()->fetch_value('test'));
 
     $_REQUEST['_wpnonce'] = wp_create_nonce(tangible_fields()->ajax_nonce_action);
     $this->assertEquals(['success' => true, 'error' => null], tangible_fields()->_ajax_store_callback());
     $this->assertEquals('after', tangible_fields()->fetch_value('test'));
+  }
+
+  /**
+   * Login and nonce are checked before the field is looked up, so a caller
+   * without a nonce can't tell which fields exist.
+   */
+  public function test_fields_store_ajax_does_not_reveal_fields_without_nonce() {
+    $this->register_public_field('test', 'value');
+    wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
+
+    foreach ( ['test', 'does-not-exist'] as $name ) {
+      $_GET['name'] = $name;
+      foreach ( ['_ajax_fetch_callback', '_ajax_store_callback'] as $callback ) {
+        $this->assertEquals(
+          ['success' => false, 'error' => 'Invalid or expired nonce'],
+          tangible_fields()->$callback()
+        );
+      }
+    }
+  }
+
+  public function test_fields_store_ajax_store_unslashes_value() {
+    $this->register_public_field('test', '', [ 'ajax_store' => ['user_can', 'manage_options'] ]);
+    $_GET['name'] = 'test';
+    $_REQUEST['value'] = wp_slash('it\'s "quoted" \\ here');
+    $this->ajax_as('administrator');
+
+    $this->assertEquals(['success' => true, 'error' => null], tangible_fields()->_ajax_store_callback());
+    $this->assertEquals('it\'s "quoted" \\ here', tangible_fields()->fetch_value('test'));
   }
 
   public function test_fields_store_ajax_store_not_opted_in_refused() {
@@ -606,7 +631,7 @@ class Store_TestCase extends TF_UnitTestCase {
     $_REQUEST['value'] = 'after';
     $this->ajax_as('administrator');
 
-    $this->assertFalse(tangible_fields()->_ajax_store_callback()['success']);
+    $this->assertEquals(['success' => false, 'error' => 'Access denied to store value for test'], tangible_fields()->_ajax_store_callback());
     $this->assertEquals('before', tangible_fields()->fetch_value('test'));
 
     // PHP writes are unaffected.
@@ -619,9 +644,7 @@ class Store_TestCase extends TF_UnitTestCase {
     $_GET['name'] = 'test';
     $this->ajax_as('administrator');
 
-    $response = tangible_fields()->_ajax_fetch_callback();
-    $this->assertFalse($response['success']);
-    $this->assertArrayNotHasKey('value', $response);
+    $this->assertEquals(['success' => false, 'error' => 'Access denied to fetch value for test'], tangible_fields()->_ajax_fetch_callback());
 
     // PHP can still read it.
     $this->assertEquals('secret', tangible_fields()->fetch_value('test'));
