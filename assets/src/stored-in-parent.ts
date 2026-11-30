@@ -5,14 +5,14 @@ import { createContext } from 'react'
  *
  * A repeater, a field group / tab / accordion that is not `uncontrolled`, and
  * a dynamic value's settings all save their subfields as one JSON value. A
- * `password` field relies on being left out of the submission while untouched
+ * `secret` field relies on being left out of the submission while untouched
  * so the stored secret is kept — inside one JSON value there is no key to
  * leave out, so saving the parent would erase it (and a typed secret would be
  * echoed back into the page with the parent's value).
  *
  * PHP applies the same rule: see format_groups() in ../../fields/format.php
  */
-const notStorableInParent = [ 'password' ]
+const notStorableInParent = [ 'secret', 'password' ] // 'password': deprecated alias
 
 /**
  * True below any parent that saves its subfields as one value — at any depth,

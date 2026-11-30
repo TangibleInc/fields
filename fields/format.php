@@ -3,6 +3,15 @@
 defined('ABSPATH') or die();
 
 /**
+ * Whether a field type holds a stored secret. "password" is the name the type
+ * shipped with in 2026.11.30; it was renamed "secret" and is kept as a
+ * deprecated alias (see the "password" case in format_args()).
+ */
+$fields->is_secret_type = function( $type ) : bool {
+  return in_array( $type, [ 'secret', 'password' ], true );
+};
+
+/**
  * For each control type, convert $args to props expected the react component
  * associated
  *
@@ -83,10 +92,19 @@ $fields->format_args = function(
      * one would reintroduce that leak with nicer styling.
      */
     case 'password':
+      trigger_error(
+        "Field {$name} uses the \"password\" type, which was renamed \"secret\". "
+        . '"password" still works but is deprecated: use "secret".',
+        E_USER_DEPRECATED
+      );
+      $args['type'] = 'secret';
+      // Falls through.
+
+    case 'secret':
       if( isset($args['value']) ) {
         unset($args['value']);
         trigger_error(
-          "Field {$name} is a password field and was given a value, which has been dropped. "
+          "Field {$name} is a secret field and was given a value, which has been dropped. "
           . 'Stored secrets must not reach the browser — pass '
           . '"value_is_set" => (bool) $stored instead.',
           E_USER_WARNING
@@ -247,7 +265,7 @@ $fields->format_groups = function(
 /**
  * Drops subfields that cannot be saved inside a parent's value, at any depth
  *
- * A password field relies on being left out of the submission when untouched,
+ * A secret field relies on being left out of the submission when untouched,
  * so the stored secret is kept. Inside a parent's JSON value there is no key to
  * leave out: saving the parent would erase the secret. Below such a parent,
  * every nested parent's subfields end up in the same value — an `uncontrolled`
@@ -270,10 +288,10 @@ $fields->drop_unstorable_subfields = function(
       continue;
     }
 
-    if( ( $field['type'] ?? '' ) === 'password' ) {
+    if( $fields->is_secret_type( $field['type'] ?? '' ) ) {
       $name = $field['name'] ?? '';
       trigger_error(
-        "Field {$name} is a password field inside a {$parent}, which saves its subfields "
+        "Field {$name} is a secret field inside a {$parent}, which saves its subfields "
         . 'as one value, and has been dropped: saving it would erase the stored secret. '
         . 'Render it as a top-level field, or inside parents that are all "uncontrolled".',
         E_USER_WARNING

@@ -64,12 +64,12 @@ $fields->render_field = function(
   $field = array_merge( $field, $args );
 
   /**
-   * A password field's stored value must never reach the browser, so it is not
+   * A secret field's stored value must never reach the browser, so it is not
    * fetched for rendering at all — the client is told only whether a value
-   * exists, via "value_is_set". See the "password" case in ./format.php, which
+   * exists, via "value_is_set". See the "secret" case in ./format.php, which
    * strips a value passed explicitly as a backstop.
    */
-  $is_secret = ( $field['type'] ?? '' ) === 'password';
+  $is_secret = $fields->is_secret_type( $field['type'] ?? '' );
 
   if( ! $is_secret && ! isset($field['value']) && isset($field['fetch_callback']) ) {
     $field['value'] = $fields->fetch_value( $name, $render_args );
@@ -78,7 +78,7 @@ $fields->render_field = function(
   $args = $fields->format_args( $name, $field );
 
   /**
-   * format_args() strips a password field's value from the enqueued payload,
+   * format_args() strips a secret field's value from the enqueued payload,
    * but the render callback below is handed the raw field as well — keep the
    * secret out of that copy too, or a custom callback can still echo it.
    */

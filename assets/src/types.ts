@@ -21,7 +21,7 @@ import {
   InputHidden,
   List,
   Number,
-  Password,
+  Secret,
   Radio,
   Select,
   SimpleDimension,
@@ -86,7 +86,8 @@ const getTypes = () => {
       'list'              : List,
       'hidden'            : InputHidden,
       'number'            : Number,
-      'password'          : Password,
+      'secret'            : Secret,
+      'password'          : Secret, // Deprecated alias of 'secret' (the name it shipped with in 2026.11.30)
       'repeater'          : Repeater,
       'radio'             : Radio,
       'select'            : Select,
