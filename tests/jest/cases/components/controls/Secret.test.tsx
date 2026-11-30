@@ -10,20 +10,52 @@ import {
 } from '../../../utils/fields.ts'
 
 /**
- * The password field exists to keep stored secrets out of the browser, so most
+ * The secret field exists to keep stored secrets out of the browser, so most
  * of what is worth testing is what the markup does NOT contain.
  */
 
-describe('Password component', () => {
+describe('Secret component', () => {
 
-  it('renders with minimal config', () => rendersWithMinimal({ type: 'password' }))
+  it('renders with minimal config', () => rendersWithMinimal({ type: 'secret' }))
 
-  it('renders label and description', () => rendersLabelAndDescription({ type: 'password' }))
+  it('renders label and description', () => rendersLabelAndDescription({ type: 'secret' }))
+
+  it('renders the deprecated "password" type as a secret field', () => {
+
+    console.warn = jest.fn()
+
+    const { container } = render(
+      fields.render({ type: 'password', name: 'api_key', label: 'API Key', value: 'super-secret-key' })
+    )
+
+    const input = container.querySelector('input')
+    expect(input.type).toBe('password')
+    expect(input.value).toBe('')
+    expect(container.innerHTML).not.toContain('super-secret-key')
+  })
+
+  it('drops the deprecated "password" type from a repeater', () => {
+
+    console.warn = jest.fn()
+
+    const { container } = render(
+      fields.render({
+        type   : 'repeater',
+        name   : 'keys',
+        layout : 'table',
+        value  : [ { key: 1 } ],
+        fields : [ { type: 'text', name: 'label', label: 'Label' }, { type: 'password', name: 'legacy_key', label: 'Legacy key' } ]
+      })
+    )
+
+    expect(container.querySelector('input[type="password"]')).toBeNull()
+    expect(container.textContent).not.toContain('Legacy key')
+  })
 
   it('masks by default and submits under its name', () => {
 
     const { container } = render(
-      fields.render({ type: 'password', name: 'api_key', label: 'API Key' })
+      fields.render({ type: 'secret', name: 'api_key', label: 'API Key' })
     )
 
     const input = container.querySelector('input')
@@ -37,7 +69,7 @@ describe('Password component', () => {
 
     const { container } = render(
       fields.render({
-        type  : 'password',
+        type  : 'secret',
         name  : 'api_key',
         label : 'API Key',
         value : 'super-secret-key'
@@ -57,7 +89,7 @@ describe('Password component', () => {
 
     const { container } = render(
       fields.render({
-        type  : 'password',
+        type  : 'secret',
         name  : 'api_key',
         label : 'API Key',
         isSet : true
@@ -74,7 +106,7 @@ describe('Password component', () => {
     console.warn = jest.fn()
 
     const { container } = render(
-      fields.render({ type: 'password', name: 'api_key', label: 'API Key', isSet: true })
+      fields.render({ type: 'secret', name: 'api_key', label: 'API Key', isSet: true })
     )
 
     const user = userEvent.setup()
@@ -87,7 +119,7 @@ describe('Password component', () => {
   it('reveals only what was typed', async () => {
 
     const { container } = render(
-      fields.render({ type: 'password', name: 'api_key', label: 'API Key' })
+      fields.render({ type: 'secret', name: 'api_key', label: 'API Key' })
     )
 
     const input = container.querySelector('input')
@@ -104,7 +136,7 @@ describe('Password component', () => {
 
     const { container } = render(
       fields.render({
-        type          : 'password',
+        type          : 'secret',
         name          : 'api_key',
         label         : 'API Key',
         isSet         : true,
@@ -125,7 +157,7 @@ describe('Password component', () => {
 
     const { container } = render(
       fields.render({
-        type   : 'password',
+        type   : 'secret',
         name   : 'api_key',
         label  : 'Clé API',
         labels : { reveal: 'Afficher la valeur', valueSet: '•••••••• Enregistrée' }
@@ -137,7 +169,7 @@ describe('Password component', () => {
 
     const { container: setContainer } = render(
       fields.render({
-        type   : 'password',
+        type   : 'secret',
         name   : 'api_key_2',
         label  : 'Clé API',
         isSet  : true,
@@ -157,7 +189,7 @@ describe('Password component', () => {
     it('is left out of the submission while stored and untouched', () => {
 
       const { container } = render(
-        fields.render({ type: 'password', name: 'api_key', label: 'API Key', isSet: true })
+        fields.render({ type: 'secret', name: 'api_key', label: 'API Key', isSet: true })
       )
 
       expect(container.querySelector('input').hasAttribute('name')).toBe(false)
@@ -166,7 +198,7 @@ describe('Password component', () => {
     it('submits once typed into, and drops out again when cleared', async () => {
 
       const { container } = render(
-        fields.render({ type: 'password', name: 'api_key', label: 'API Key', isSet: true })
+        fields.render({ type: 'secret', name: 'api_key', label: 'API Key', isSet: true })
       )
 
       const user = userEvent.setup()
@@ -185,7 +217,7 @@ describe('Password component', () => {
       // No isSet, so this is locked alone keeping it out — not the set state.
       const { container } = render(
         fields.render({
-          type   : 'password',
+          type   : 'secret',
           name   : 'api_key',
           label  : 'API Key',
           locked : true
@@ -201,7 +233,7 @@ describe('Password component', () => {
     it('shows when nothing is stored', () => {
 
       const { container } = render(
-        fields.render({ type: 'password', name: 'api_key', label: 'API Key', placeholder: 'Paste your key' })
+        fields.render({ type: 'secret', name: 'api_key', label: 'API Key', placeholder: 'Paste your key' })
       )
 
       expect(container.querySelector('input').placeholder).toBe('Paste your key')
@@ -211,7 +243,7 @@ describe('Password component', () => {
 
       const { container } = render(
         fields.render({
-          type        : 'password',
+          type        : 'secret',
           name        : 'api_key',
           label       : 'API Key',
           placeholder : 'Paste your key',
@@ -231,7 +263,7 @@ describe('Password component', () => {
    */
   describe('as a subfield', () => {
 
-    const subfield = { type: 'password', name: 'api_key', label: 'API Key', isSet: true }
+    const subfield = { type: 'secret', name: 'api_key', label: 'API Key', isSet: true }
 
     it('is dropped from a repeater, with no orphaned column header, and says why', () => {
 
@@ -300,14 +332,14 @@ describe('Password component', () => {
       console.warn = jest.fn()
 
       const values = fields.getConfig().dynamics.values
-      values['test-password-setting'] = {
+      values['test-secret-setting'] = {
         fields: [ { type: 'text', name: 'label', label: 'Label' }, subfield ]
       }
 
       try {
         const { container } = render(
           <fields.DynamicValueSettings
-            valueName="test-password-setting"
+            valueName="test-secret-setting"
             settings={ {} }
             onChange={ () => {} }
           />
@@ -316,7 +348,7 @@ describe('Password component', () => {
         expect(container.textContent).not.toContain('API Key')
       }
       finally {
-        delete values['test-password-setting']
+        delete values['test-secret-setting']
       }
     })
   })

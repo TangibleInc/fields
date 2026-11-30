@@ -6,7 +6,7 @@ import type { SizeStandard, SecretInputLabels } from '@tangible/ui'
 import { StoredInParentContext } from '../../../stored-in-parent.ts'
 
 /**
- * Password field — stored secrets (API keys, tokens) that are never sent to
+ * Secret field — stored secrets (API keys, tokens) that are never sent to
  * the browser.
  *
  * The field exists to enforce a server-side contract, not just to mask
@@ -38,7 +38,7 @@ import { StoredInParentContext } from '../../../stored-in-parent.ts'
  * @see https://github.com/TangibleInc/tangible-ui — SecretInput
  */
 
-export interface FieldsPasswordProps {
+export interface FieldsSecretProps {
   /** A value exists server-side. Renders the set-state while the input is empty. */
   isSet?: boolean
   /** Managed outside this screen — read-only, lock icon, no reveal toggle. */
@@ -75,7 +75,7 @@ export interface FieldsPasswordProps {
   value?: string
 }
 
-const PasswordField = forwardRef<HTMLInputElement, FieldsPasswordProps>((props, ref) => {
+const SecretField = forwardRef<HTMLInputElement, FieldsSecretProps>((props, ref) => {
 
   /**
    * Always starts empty, regardless of what was passed. `props.value` is not a
@@ -96,7 +96,7 @@ const PasswordField = forwardRef<HTMLInputElement, FieldsPasswordProps>((props, 
   useEffect(() => {
     if (typeof props.value === 'string' && props.value !== '') {
       console.warn(
-        '[Tangible Fields] A `password` field was given a `value`. It has been dropped: ' +
+        '[Tangible Fields] A `secret` field was given a `value`. It has been dropped: ' +
         'stored secrets must not reach the browser. Send `value_is_set => (bool) $stored` ' +
         'instead; an untouched field is left out of the submission, so the stored value is kept.'
       )
@@ -124,7 +124,7 @@ const PasswordField = forwardRef<HTMLInputElement, FieldsPasswordProps>((props, 
   const submits = !props.locked && !(props.isSet && value === '')
 
   return (
-    <div className="tf-password">
+    <div className="tf-secret">
       <Field
         className={props.className}
         required={Boolean(props.isRequired)}
@@ -163,4 +163,4 @@ const PasswordField = forwardRef<HTMLInputElement, FieldsPasswordProps>((props, 
   )
 })
 
-export default PasswordField
+export default SecretField

@@ -108,16 +108,16 @@ class RenderField_TestCase extends WP_UnitTestCase {
   }
 
   /**
-   * A password field's stored value must never reach the browser, so
+   * A secret field's stored value must never reach the browser, so
    * render_field() does not call the fetch callback for it at all — the client
    * is told only whether a value exists.
    */
-  public function test_fields_render_password_never_fetches_the_secret() {
+  public function test_fields_render_secret_never_fetches_the_secret() {
 
     $fetched = false;
 
     tangible_fields()->register_field('secret-with-callback', [
-      'type'         => 'password',
+      'type'         => 'secret',
       'value_is_set' => true,
       'fetch_callback' => function() use (&$fetched) {
         $fetched = true;
@@ -134,10 +134,36 @@ class RenderField_TestCase extends WP_UnitTestCase {
     $rendered = tangible_fields()->render_field('secret-with-callback');
     $result = json_decode($rendered);
 
-    $this->assertFalse($fetched, 'the fetch callback was called for a password field');
-    $this->assertFalse(isset($result[0]->value), 'a password field was given a value to render');
+    $this->assertFalse($fetched, 'the fetch callback was called for a secret field');
+    $this->assertFalse(isset($result[0]->value), 'a secret field was given a value to render');
     $this->assertTrue($result[0]->isSet, 'value_is_set should have been rewritten as isSet');
     $this->assertStringNotContainsString('super-secret-key', $rendered, 'the secret reached the rendered output');
+  }
+
+  public function test_fields_render_password_alias_never_fetches_the_secret() {
+
+    $fetched = false;
+
+    tangible_fields()->register_field('password-with-callback', [
+      'type'           => 'password',
+      'value_is_set'   => true,
+      'fetch_callback' => function() use (&$fetched) {
+        $fetched = true;
+        return 'super-secret-key';
+      },
+      'permission_callback_fetch' => '__return_true',
+      'render_callback' => function($args, $field) {
+        return json_encode([$args, $field]);
+      }
+    ]);
+
+    set_error_handler(function() { return true; }, E_USER_DEPRECATED);
+    $rendered = tangible_fields()->render_field('password-with-callback');
+    restore_error_handler();
+
+    $this->assertFalse($fetched, 'the fetch callback was called for a password-alias field');
+    $this->assertEquals('secret', json_decode($rendered)[0]->type);
+    $this->assertStringNotContainsString('super-secret-key', $rendered);
   }
 
   /**
@@ -145,10 +171,10 @@ class RenderField_TestCase extends WP_UnitTestCase {
    * from the enqueued payload, but the render callback is handed the raw field
    * as well, so that copy has to be cleaned too.
    */
-  public function test_fields_render_password_strips_an_explicitly_registered_value() {
+  public function test_fields_render_secret_strips_an_explicitly_registered_value() {
 
     tangible_fields()->register_field('secret-explicit', [
-      'type'            => 'password',
+      'type'            => 'secret',
       'value'           => 'explicit-secret',
       'value_is_set'    => true,
       'render_callback' => function($args, $field) {

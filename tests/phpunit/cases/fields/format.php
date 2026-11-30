@@ -131,7 +131,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
         'max' => 'maxValue',
         'read_only' => 'readOnly'
       ]],
-      'password' => ['password', [
+      'secret' => ['secret', [
         'value_is_set' => 'isSet',
         'locked_message' => 'lockedMessage',
         'read_only' => 'readOnly'
@@ -512,10 +512,10 @@ class FormatField_TestCase extends WP_UnitTestCase {
 
   /**
    * A stored secret must never reach the browser. format_args() strips a value
-   * passed to a password field rather than honouring it — the field type exists
+   * passed to a secret field rather than honouring it — the field type exists
    * to prevent exactly that leak.
    */
-  public function test_format_args_password_strips_value() {
+  public function test_format_args_secret_strips_value() {
 
     // The strip warns, and PHPUnit is configured to fail on warnings — take the
     // handler for the duration so the warning can be asserted instead.
@@ -526,7 +526,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
     }, E_USER_WARNING);
 
     $args = tangible_fields()->format_args('api_key', [
-      'type'         => 'password',
+      'type'         => 'secret',
       'value'        => 'super-secret-key',
       'value_is_set' => true
     ]);
@@ -534,7 +534,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
     restore_error_handler();
 
     $this->assertStringContainsString('api_key', $warning, 'no warning about the dropped value');
-    $this->assertArrayNotHasKey('value', $args, 'password field kept a value it was given');
+    $this->assertArrayNotHasKey('value', $args, 'secret field kept a value it was given');
     $this->assertTrue($args['isSet'], 'value_is_set should have been rewritten as isSet');
     $this->assertStringNotContainsString(
       'super-secret-key',
@@ -544,26 +544,55 @@ class FormatField_TestCase extends WP_UnitTestCase {
   }
 
   /**
-   * A password field relies on being left out of the submission when untouched.
+   * "password" shipped in 2026.11.30 and was renamed "secret". It keeps
+   * working, formatted as "secret", with a deprecation notice.
+   */
+  public function test_format_args_password_is_a_deprecated_alias_of_secret() {
+
+    $notices = [];
+    set_error_handler(function($errno, $message) use (&$notices) {
+      $notices[] = [ $errno, $message ];
+      return true;
+    }, E_USER_DEPRECATED | E_USER_WARNING);
+
+    $args = tangible_fields()->format_args('api_key', [
+      'type'         => 'password',
+      'value'        => 'super-secret-key',
+      'value_is_set' => true
+    ]);
+
+    restore_error_handler();
+
+    $this->assertEquals('secret', $args['type']);
+    $this->assertTrue($args['isSet'], 'value_is_set should have been rewritten as isSet');
+    $this->assertArrayNotHasKey('value', $args, 'password alias kept a value it was given');
+    $this->assertEquals(E_USER_DEPRECATED, $notices[0][0]);
+    $this->assertStringContainsString('renamed "secret"', $notices[0][1]);
+    $this->assertEquals(E_USER_WARNING, $notices[1][0], 'the dropped value should still warn');
+  }
+
+  /**
+   * A secret field relies on being left out of the submission when untouched.
    * A parent that stores its subfields as one JSON value cannot leave one key
    * out, so saving it would erase the secret — the subfield is dropped instead.
    */
-  public function nested_password_parents() {
-    $password = [ 'name' => 'api_key', 'type' => 'password' ];
+  public function nested_secret_parents() {
+    $secret = [ 'name' => 'api_key', 'type' => 'secret' ];
     $text     = [ 'name' => 'label', 'type' => 'text' ];
     return [
-      'repeater'    => [ 'repeater', [ 'fields' => [ $text, $password ] ] ],
-      'field_group' => [ 'field_group', [ 'fields' => [ $text, $password ] ] ],
-      'accordion'   => [ 'accordion', [ 'fields' => [ $text, $password ] ] ],
-      'conditional_panel' => [ 'conditional_panel', [ 'fields' => [ $text, $password ] ] ],
-      'acf alias'   => [ 'field_group', [ 'sub_fields' => [ $text, $password ] ] ],
+      'repeater'    => [ 'repeater', [ 'fields' => [ $text, $secret ] ] ],
+      'field_group' => [ 'field_group', [ 'fields' => [ $text, $secret ] ] ],
+      'accordion'   => [ 'accordion', [ 'fields' => [ $text, $secret ] ] ],
+      'conditional_panel' => [ 'conditional_panel', [ 'fields' => [ $text, $secret ] ] ],
+      'acf alias'   => [ 'field_group', [ 'sub_fields' => [ $text, $secret ] ] ],
+      'deprecated password type' => [ 'repeater', [ 'fields' => [ $text, [ 'type' => 'password' ] + $secret ] ] ],
     ];
   }
 
   /**
-   * @dataProvider nested_password_parents
+   * @dataProvider nested_secret_parents
    */
-  public function test_format_groups_drops_nested_password($type, $args) {
+  public function test_format_groups_drops_nested_secret($type, $args) {
 
     $warning = '';
     set_error_handler(function($errno, $message) use (&$warning) {
@@ -579,7 +608,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
     $this->assertEquals([ 'label' ], array_column($args['fields'], 'name'));
   }
 
-  public function test_format_groups_drops_nested_password_in_tab() {
+  public function test_format_groups_drops_nested_secret_in_tab() {
 
     $warning = '';
     set_error_handler(function($errno, $message) use (&$warning) {
@@ -591,7 +620,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
       'type' => 'tab',
       'tabs' => [ 'one' => [ 'fields' => [
         [ 'name' => 'label', 'type' => 'text' ],
-        [ 'name' => 'api_key', 'type' => 'password' ]
+        [ 'name' => 'api_key', 'type' => 'secret' ]
       ] ] ]
     ]);
 
@@ -605,7 +634,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
    * Below a JSON-storing parent, an uncontrolled group still saves into that
    * parent's value, so the walk goes all the way down.
    */
-  public function test_format_groups_drops_password_at_any_depth() {
+  public function test_format_groups_drops_secret_at_any_depth() {
 
     set_error_handler(fn() => true, E_USER_WARNING);
 
@@ -617,7 +646,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
         'uncontrolled' => true,
         'fields'       => [
           [ 'name' => 'label', 'type' => 'text' ],
-          [ 'name' => 'api_key', 'type' => 'password' ]
+          [ 'name' => 'api_key', 'type' => 'secret' ]
         ]
       ] ]
     ]);
@@ -637,7 +666,7 @@ class FormatField_TestCase extends WP_UnitTestCase {
     $args = tangible_fields()->format_args('parent', [
       'type'         => 'field_group',
       'uncontrolled' => 'true',
-      'fields'       => [ [ 'name' => 'api_key', 'type' => 'password' ] ]
+      'fields'       => [ [ 'name' => 'api_key', 'type' => 'secret' ] ]
     ]);
 
     restore_error_handler();
@@ -649,15 +678,15 @@ class FormatField_TestCase extends WP_UnitTestCase {
    * Dynamic value settings are saved inside the dynamic value string, which is
    * echoed back into the page.
    */
-  public function test_register_dynamic_value_drops_password() {
+  public function test_register_dynamic_value_drops_secret() {
 
     set_error_handler(fn() => true, E_USER_WARNING);
 
     tangible_fields()->register_dynamic_value([
-      'name'   => 'test_password_setting',
+      'name'   => 'test_secret_setting',
       'fields' => [
         [ 'name' => 'label', 'type' => 'text' ],
-        [ 'name' => 'api_key', 'type' => 'password' ]
+        [ 'name' => 'api_key', 'type' => 'secret' ]
       ]
     ]);
 
@@ -665,26 +694,26 @@ class FormatField_TestCase extends WP_UnitTestCase {
 
     $this->assertEquals(
       [ 'label' ],
-      array_column(tangible_fields()->dynamic_values['test_password_setting']['fields'], 'name')
+      array_column(tangible_fields()->dynamic_values['test_secret_setting']['fields'], 'name')
     );
   }
 
   /**
-   * Uncontrolled parents save each subfield under its own name, so a password
+   * Uncontrolled parents save each subfield under its own name, so a secret
    * field behaves there exactly as it does at the top level.
    */
-  public function test_format_groups_keeps_password_when_uncontrolled() {
+  public function test_format_groups_keeps_secret_when_uncontrolled() {
 
     $group = tangible_fields()->format_args('parent', [
       'type'         => 'field_group',
       'uncontrolled' => true,
-      'fields'       => [ [ 'name' => 'api_key', 'type' => 'password' ] ]
+      'fields'       => [ [ 'name' => 'api_key', 'type' => 'secret' ] ]
     ]);
 
     $tab = tangible_fields()->format_args('parent', [
       'type'         => 'tab',
       'uncontrolled' => true,
-      'tabs'         => [ 'one' => [ 'fields' => [ [ 'name' => 'api_key', 'type' => 'password' ] ] ] ]
+      'tabs'         => [ 'one' => [ 'fields' => [ [ 'name' => 'api_key', 'type' => 'secret' ] ] ] ]
     ]);
 
     $this->assertEquals([ 'api_key' ], array_column($group['fields'], 'name'));

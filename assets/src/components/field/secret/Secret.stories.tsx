@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import Password from './Password'
+import Secret from './Secret'
 
 const meta = {
-  title: 'Field/Password',
-  component: Password,
+  title: 'Field/Secret',
+  component: Secret,
   parameters: {
     layout: 'centered',
     docs: {
@@ -32,7 +32,7 @@ const meta = {
     label: 'API key',
     name: 'api_key'
   }
-} satisfies Meta<typeof Password>
+} satisfies Meta<typeof Secret>
 
 export default meta
 

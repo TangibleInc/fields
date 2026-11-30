@@ -1,7 +1,7 @@
 <h4>Example</h4>
 
 <p>
-  A password field never receives the stored value. The server sends
+  A secret field never receives the stored value. The server sends
   <code>value_is_set</code> — a boolean — and nothing else. While a value is
   saved and nothing has been typed, the input has no name, so it is left out of
   <code>$_POST</code> entirely. Typing replaces it.
@@ -13,8 +13,8 @@
   stores keys that are present:
 </p>
 
-<pre><code>if( isset($_POST['password']) ) {
-  $fields->store_value('password', $_POST['password']);
+<pre><code>if( isset($_POST['secret']) ) {
+  $fields->store_value('secret', $_POST['secret']);
 }</code></pre>
 
 <p>
@@ -31,16 +31,16 @@
 <p>
   Top-level only. A repeater, a group, tab or accordion that is not
   <code>uncontrolled</code>, and dynamic value settings save their subfields as
-  one value and cannot leave one out, so a password subfield there is dropped
+  one value and cannot leave one out, so a secret subfield there is dropped
   with a warning — at any depth, so an <code>uncontrolled</code> group inside a
   repeater does not help.
 </p>
 
 <div class="tangible-settings-row">
-  <?= $fields->render_field('password', [
+  <?= $fields->render_field('secret', [
     'label'        => 'API key',
-    'type'         => 'password',
-    'value_is_set' => (bool) $fields->fetch_value('password'),
+    'type'         => 'secret',
+    'value_is_set' => (bool) $fields->fetch_value('secret'),
     'placeholder'  => 'Paste a new key to replace',
     'description'  => 'Leave empty to keep the saved key.'
   ]) ?>
@@ -53,7 +53,7 @@
 <h4>Value</h4>
 
 <?php tangible\see(
-  $fields->fetch_value('password') ? '(a value is saved)' : '(empty)'
+  $fields->fetch_value('secret') ? '(a value is saved)' : '(empty)'
 ); ?>
 
 <h4>Example with locked</h4>
@@ -65,9 +65,9 @@
 </p>
 
 <div class="tangible-settings-row">
-  <?= $fields->render_field('password-locked', [
+  <?= $fields->render_field('secret-locked', [
     'label'          => 'API key',
-    'type'           => 'password',
+    'type'           => 'secret',
     'value_is_set'   => true,
     'locked'         => true,
     'locked_message' => 'Defined in wp-config.php.'
@@ -83,9 +83,9 @@
 </p>
 
 <div class="tangible-settings-row">
-  <?= $fields->render_field('password-labels', [
+  <?= $fields->render_field('secret-labels', [
     'label'        => 'Clé API',
-    'type'         => 'password',
+    'type'         => 'secret',
     'value_is_set' => true,
     'labels'       => [
       'reveal'              => 'Afficher la valeur',

@@ -17,7 +17,7 @@ import Gallery from './gallery/Gallery'
 import InputHidden from './hidden/InputHidden'
 import List from './list/List'
 import Number from './number/Number'
-import Password from './password/Password'
+import Secret from './secret/Secret'
 import Radio from './radio/'
 import Select from './select/'
 import SimpleDimension from './simple-dimension/SimpleDimension'
@@ -47,7 +47,7 @@ export {
   InputHidden,
   List,
   Number,
-  Password,
+  Secret,
   Radio,
   Select,
   SimpleDimension,

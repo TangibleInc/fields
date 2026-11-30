@@ -9,10 +9,11 @@ describe('Repeater with a table layout', () => {
    */
   commonRepeaterTests('table')
 
-  // Remove control with subfields + hidden because no label, and password
-  // because it cannot be a repeater subfield (see Password.test.tsx)
+  // Remove control with subfields + hidden because no label, and secret
+  // (and its deprecated alias password) because it cannot be a repeater
+  // subfield (see Secret.test.tsx)
   const controlTypes = Object.keys(fields.types._types['control']).filter(type => (
-    ! ['accordion', 'field-group', 'hidden', 'repeater', 'conditional-panel', 'tab', 'password'].includes(type)
+    ! ['accordion', 'field-group', 'hidden', 'repeater', 'conditional-panel', 'tab', 'secret', 'password'].includes(type)
   ))
 
   test.each(controlTypes)('renders an hidden label in the cells for accessibility with %p type', type => {

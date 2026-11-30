@@ -205,13 +205,13 @@ $documentation->register_section('fields', [
         'number_max' => []
       ]
     ],
-    'password' => [
-      'title' => 'Password',
-      'path'  => 'fields/password',
+    'secret' => [
+      'title' => 'Secret',
+      'path'  => 'fields/secret',
       'fields'=> [
-        'password'        => [],
-        'password-locked' => [],
-        'password-labels' => [],
+        'secret'        => [],
+        'secret-locked' => [],
+        'secret-labels' => [],
       ]
     ],
     'radio' => [
