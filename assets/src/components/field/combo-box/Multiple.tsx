@@ -35,6 +35,13 @@ const Multiple = (props: any) => {
   for (const opt of flatten(options)) labelMapRef.current.set(String(opt.value), opt.label)
   const labelFor = (key: string | number) => labelMapRef.current.get(String(key)) ?? String(key)
 
+  // MultiCombobox reads a chip's label from its registered options, and async
+  // options only arrive after the first search. Selected values missing from the
+  // results stay registered as hidden, disabled options, so their chips keep
+  // their labels on load, while loading and when a search leaves them out.
+  const resultKeys = new Set(flatten(options).map((opt) => String(opt.value)))
+  const missingKeys = isAsync ? keys.filter((k) => !resultKeys.has(String(k))) : []
+
   const disabled = Boolean(props.readOnly)
 
   const handleValueChange = (newKeys: (string | number)[]) => {
@@ -75,6 +82,15 @@ const Multiple = (props: any) => {
                   Label: MultiCombobox.Label,
                 },
               })}
+              {missingKeys.length > 0 && (
+                <div className="tf-combo-box__selected-labels" hidden>
+                  {missingKeys.map((k) => (
+                    <MultiCombobox.Option key={k} value={k} textValue={labelFor(k)} disabled>
+                      {labelFor(k)}
+                    </MultiCombobox.Option>
+                  ))}
+                </div>
+              )}
             </MultiCombobox.Content>
           </MultiCombobox>
         </Field.Control>

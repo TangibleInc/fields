@@ -342,4 +342,73 @@ describe('ComboBox component', () => {
     expect(getChipLabels(container)).toEqual([ 'Value 1', 'Value 3' ])
   })
 
+  test('shows the labels of initial async values before the first search (multiple)', async() => {
+
+    fields.config.fetchResponse = [
+      { id: '12', title: 'Point Type B' },
+    ]
+
+    const { container } = render(
+      fields.render({
+        name      : 'field-name',
+        type      : 'combo-box',
+        label     : 'Label',
+        isAsync   : true,
+        searchUrl : 'https://search.com/endpoint',
+        multiple  : true,
+        value     : [
+          { value: '11', label: 'Point type A' },
+          { value: '13', label: 'Point type C' },
+        ]
+      })
+    )
+
+    expect(getChipLabels(container)).toEqual([ 'Point type A', 'Point type C' ])
+  })
+
+  test('keeps the labels of initial async values when the results leave them out (multiple)', async() => {
+
+    /**
+     * The search answers with neither selected value, as a search for
+     * another term would
+     */
+    fields.config.fetchResponse = [
+      { id: '12', title: 'Point Type B' },
+    ]
+
+    const user = userEvent.setup()
+    const { container } = render(
+      fields.render({
+        name      : 'field-name',
+        type      : 'combo-box',
+        label     : 'Label',
+        isAsync   : true,
+        searchUrl : 'https://search.com/endpoint',
+        multiple  : true,
+        value     : [
+          { value: '11', label: 'Point type A' },
+          { value: '13', label: 'Point type C' },
+        ]
+      })
+    )
+
+    await openPopover(user, container, true)
+    await within(getPopover(true)).findByText('Point Type B')
+
+    expect(getChipLabels(container)).toEqual([ 'Point type A', 'Point type C' ])
+
+    /**
+     * The selected values are not offered as results
+     */
+    const visibleOptions = [ ...getPopover(true).querySelectorAll('.tui-multicombobox__option') ]
+      .filter(option => !option.closest('[hidden]'))
+      .map(option => option.textContent)
+
+    expect(visibleOptions).toEqual([ 'Point Type B' ])
+
+    await user.keyboard('{Escape}')
+
+    expect(getChipLabels(container)).toEqual([ 'Point type A', 'Point type C' ])
+  })
+
 })
