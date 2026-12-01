@@ -66,6 +66,7 @@
   --tui-theme-primary-subtle: #831f86;
   --tui-theme-primary-base: #d004d4;
   --tui-theme-primary-strong: #e04ce3;
+  --tui-theme-primary-soft: var(--tui-theme-primary-stronger); // TUI ≥0.2.42 uses -soft for the dark hover/pressed fill (it was -stronger). This keeps the 0.2.35 look, which fails 4.5:1 with white text: TODO pick a darker -soft or a dark on-base
   --tui-theme-primary-stronger: #ec8bee;
   --tui-theme-primary-strongest: #f7d1f7;
 
@@ -238,10 +239,10 @@
     --tui-segmented-radius: var(--tui-input-radius);
     --tui-segmented-border: var(--tui-color-border);
     --tui-segmented-bg: transparent;
-    --tui-segmented-padding: 0;
-    --tui-segmented-gap: 0;
+    --tui-segmented-padding: 0px; // Needs the unit: TUI subtracts it from a length inside calc()
+    --tui-segmented-gap: 0px;
     --tui-segmented-item-radius: 0;
-    --tui-segmented-item-padding: var(--tui-spacing-xxs) var(--tui-spacing-sm);
+    --tui-segmented-item-padding: 0 var(--tui-spacing-sm);
     --tui-segmented-item-bg-active: var(--tui-color-border);
     /* The neutral active fill is light grey in light mode — the default
        on-accent white text has no contrast there. Panel fg works on both
