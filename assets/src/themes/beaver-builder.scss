@@ -58,6 +58,7 @@
   --tui-theme-primary-subtle: #0e566e;
   --tui-theme-primary-base: var(--fl-builder-accent-color, #00a3d1);
   --tui-theme-primary-strong: #33b5da;
+  --tui-theme-primary-soft: var(--tui-theme-primary-stronger); // TUI ≥0.2.42 uses -soft for the dark hover/pressed fill (it was -stronger). This keeps the 0.2.35 look, which fails 4.5:1 with white text: TODO pick a darker -soft or a dark on-base
   --tui-theme-primary-stronger: #66c8e4;
   --tui-theme-primary-strongest: #b3e4f2;
 
@@ -122,10 +123,10 @@
     --tui-segmented-radius: var(--tui-input-radius);
     --tui-segmented-border: var(--tui-color-border);
     --tui-segmented-bg: var(--tui-color-bg-muted);
-    --tui-segmented-padding: 0;
-    --tui-segmented-gap: 0;
+    --tui-segmented-padding: 0px; // Needs the unit: TUI subtracts it from a length inside calc()
+    --tui-segmented-gap: 0px;
     --tui-segmented-item-radius: var(--fl-builder-radius, 6px);
-    --tui-segmented-item-padding: var(--tui-spacing-xxs) var(--tui-spacing-sm);
+    --tui-segmented-item-padding: 0 var(--tui-spacing-sm);
     --tui-segmented-item-bg-active: var(--tui-color-bg-elevated);
     --tui-segmented-item-fg-active: var(--tui-color-fg);
   }

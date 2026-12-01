@@ -11,6 +11,7 @@ export default {
     './setup/css.ts',
     './setup/range.ts',
     './setup/scroll.ts',
+    './setup/selectors.ts',
     './setup/timeout.ts'
   ],
   // Explicitly point babel-jest at our config so it applies to node_modules too
