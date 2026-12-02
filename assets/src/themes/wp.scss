@@ -37,6 +37,7 @@
   --tui-theme-primary-subtle: var(--wp-admin-theme-color-darker-10, var(--wp-components-color-accent-darker-10, #006ba1));
   --tui-theme-primary-base: var(--wp-admin-theme-color, #135e96);
   --tui-theme-primary-strong: #4382bd;
+  --tui-theme-primary-soft: var(--tui-theme-primary-stronger); // TUI ≥0.2.42 uses -soft for the dark hover/pressed fill (it was -stronger). This keeps the 0.2.35 look, which fails 4.5:1 with white text: TODO pick a darker -soft or a dark on-base
   --tui-theme-primary-stronger: #5b91c7;
   --tui-theme-primary-strongest: #c5d9ed;
 
@@ -209,8 +210,13 @@
   }
 }
 
+/* The colour goes through TUI's token, not `color`, so a disabled radio's
+   own muted description colour still wins. */
+.tf-context-wp.tui-interface .tui-radio {
+  --tui-radio-description-color: var(--tui-field-helper-fg, var(--tui-color-fg-secondary));
+}
+
 .tf-context-wp.tui-interface .tui-radio__description {
-  color: var(--tui-field-helper-fg, var(--tui-color-fg-secondary));
   font-size: var(--tui-typography-size-xs);
   line-height: 1.4;
 }
@@ -220,8 +226,8 @@
   --tui-segmented-border: var(--tui-color-border);
   --tui-segmented-bg: var(--tui-color-bg-surface);
   --tui-segmented-padding: var(--tui-spacing-xxs);
-  --tui-segmented-gap: 0;
+  --tui-segmented-gap: 0px;
   --tui-segmented-item-radius: var(--tui-input-radius);
-  --tui-segmented-item-padding: var(--tui-spacing-xxs) var(--tui-spacing-sm);
+  --tui-segmented-item-padding: 0 var(--tui-spacing-sm);
   --tui-segmented-item-bg-active: var(--tui-theme-secondary-strongest);
 }

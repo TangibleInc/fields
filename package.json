@@ -1,7 +1,7 @@
 {
   "name": "@tangible/fields",
   "description": "React library for form field types",
-  "version": "2026.10.20",
+  "version": "2026.11.30",
   "type": "module",
   "repository": {
     "type": "git",
@@ -64,7 +64,7 @@
     "@codemirror/state": "^6.5.2",
     "@codemirror/view": "^6.36.5",
     "@floating-ui/react": "^0.27.19",
-    "@tangible/ui": "^0.2.35",
+    "@tangible/ui": "^0.2.53",
     "@tanstack/react-table": "^8.21.3",
     "baseline-browser-mapping": "^2.10.0",
     "mime-types": "^3.0.2",

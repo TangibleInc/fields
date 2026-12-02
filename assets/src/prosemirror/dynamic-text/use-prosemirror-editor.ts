@@ -194,7 +194,13 @@ export function useProseMirrorEditor(
     if (!viewRef.current) return
 
     const externalValue = options.value
-    if (externalValue === lastEmittedRef.current) return
+    if (externalValue === lastEmittedRef.current) {
+      // The host caught up with what the editor emitted. A value parked while focused is now
+      // older than that (a render that lagged behind fast typing), and applying it on blur would
+      // write the stale text back over what was typed.
+      pendingExternalRef.current = null
+      return
+    }
 
     if (isFocusedRef.current) {
       // Don't clobber in-progress edits — store for blur
