@@ -1,5 +1,7 @@
+@use '../../legacy' as *;
+
 .tf-gallery__controls{
-    min-height: $field-height;
+    min-height: var(--tui-control-height-md, 40px);
 }
 
 .tf-gallery-preview{

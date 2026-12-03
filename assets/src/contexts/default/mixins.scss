@@ -1,6 +1,13 @@
+@use 'variables' as *;
+@use '../elementor/common-mixins' as elementor;
+@use '../beaver-builder/common-mixins' as beaver-builder;
+
+// Set by the contexts that style some of these mixins differently
+$context: 'default' !default;
+
 @mixin field {
   padding: $field-padding;
-  height: $field-height;
+  height: var(--tui-control-height-md, 40px);
   width: $field-width;
   border: $field-border;
   border-radius: $field-border-radius;
@@ -20,53 +27,64 @@
 }
 
 @mixin field-focus {
-  box-shadow: 0 0 0 1px $field-focus-color;
-  border-color: $field-focus-color;
-  outline: 2px solid transparent;
+  @if $context == 'beaver-builder' {
+    @include beaver-builder.field-focus;
+  } @else {
+    box-shadow: 0 0 0 1px $field-focus-color;
+    border-color: $field-focus-color;
+    outline: 2px solid transparent;
+  }
 }
 
 @mixin label {
-  color: $label-font-color;
-  font-size: $label-font-size;
-  font-style: $label-font-style;
-  font-weight: $label-font-weight;
-  text-transform: $label-text-transform;
-  margin-bottom: $label-spacer;
-}
-
-@mixin description {
-  color: $description-font-color;
-  font-size: $description-font-size;
-  font-style: $description-font-style;
-  font-weight: $description-font-weight;
-  margin-top: $description-margin-top;
-  margin-bottom: $description-margin-bottom;
+  @if $context == 'elementor' {
+    @include elementor.label;
+  } @else if $context == 'beaver-builder' {
+    @include beaver-builder.label;
+  } @else {
+    color: $label-font-color;
+    font-size: $label-font-size;
+    font-style: $label-font-style;
+    font-weight: $label-font-weight;
+    text-transform: $label-text-transform;
+    margin-bottom: $label-spacer;
+  }
 }
 
 @mixin button {
-  box-sizing: border-box;
-  background: $button-background;
-  border: $button-border;
-  border-radius: $button-border-radius;
-  color: $button-color;
-  padding: $button-padding;
-  height: $button-height;
-  cursor: pointer;
-  transition-property: color, background-color, border-color;
-  transition-duration: 0.2s;
-  transition-timing-function: ease-in-out;
-  
-  &:hover {
-    background: $button-background--hover;
-    border-color: $button-border-color--hover;
-    color: $button-color--hover;
+  @if $context == 'elementor' {
+    @include elementor.button;
+  } @else if $context == 'beaver-builder' {
+    @include beaver-builder.button;
+  } @else {
+    box-sizing: border-box;
+    background: $button-background;
+    border: $button-border;
+    border-radius: $button-border-radius;
+    color: $button-color;
+    padding: $button-padding;
+    height: $button-height;
+    cursor: pointer;
+    transition-property: color, background-color, border-color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+
+    &:hover {
+      background: $button-background--hover;
+      border-color: $button-border-color--hover;
+      color: $button-color--hover;
+    }
   }
 }
 
 @mixin section {
-  border: $section-border;
-  border-radius: $section-border-radius;
-  background: $section-background;
+  @if $context == 'beaver-builder' {
+    @include beaver-builder.section;
+  } @else {
+    border: $section-border;
+    border-radius: $section-border-radius;
+    background: $section-background;
+  }
 }
 
 @mixin button-disabled {

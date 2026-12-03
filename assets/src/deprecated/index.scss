@@ -8,13 +8,11 @@
  *
  * @see src/components/index.scss
  */
-.tf-deprecated-control {
-  @import './fields/border/index.scss';
-  @import './fields/button-group/index.scss';
-  @import './fields/color/index.scss';
-  @import './fields/combo-box/index.scss';
-  @import './fields/date/index.scss';
-  @import './fields/dimensions/index.scss';
-  @import './fields/select/index.scss';
-  @import './fields/simple-dimension/index.scss';
-}
+@use 'fields/border';
+@use 'fields/button-group';
+@use 'fields/color';
+@use 'fields/combo-box';
+@use 'fields/date';
+@use 'fields/dimensions';
+@use 'fields/select';
+@use 'fields/simple-dimension';

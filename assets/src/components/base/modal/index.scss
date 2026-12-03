@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 // TUI's default modal layer is 1000, which is below the WordPress admin bar
 // (99999). Every TUI Modal we portal lands inside a .tf-interface wrapper
 // (see usePortalContainer), so setting the modal-specific token here covers

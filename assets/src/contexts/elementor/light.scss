@@ -1,49 +1,36 @@
-@import '../default/variables.scss';
-
-// We only need to define the variables we need to overwrite 
-$field-padding-vertical: 0; 
-$field-padding-horizontal: 12px; 
-$field-padding: $field-padding-vertical $field-padding-horizontal;
-
-$field-editor-border: 2px solid rgba(0, 0, 0, 0.2);
-
-$label-spacer: $global-spacer-xs;
-
-$button-background: #eee;
-$button-background--hover: #e2e2e2;
-$button-border-color--hover: transparent;
-$button-color--hover: $button-color;
-
-@import '../default/mixins.scss';
-
-// We only need to defined the mixins we need to overwrite
-@mixin label {
-  display: inline-block;
-  color: $label-font-color;
-  font-size: $label-font-size;
-  font-style: $label-font-style;
-  font-weight: $label-font-weight;
-  margin-bottom: $label-spacer;
-}
-
-@mixin description {
-  color: $description-font-color;
-  font-size: $description-font-size;
-  font-style: $description-font-style;
-  font-weight: $description-font-weight;
-}
-
-@mixin button {
-  background: $button-background;
-  border: $button-border;
-  border-radius: $button-border-radius;
-  color: $button-color;
-  padding: $button-padding;
-  height: calc(#{$button-height} - #{$button-border-size *  2}); // Remove border
-  cursor: pointer;
-
-  &:hover{
-    background: $button-background--hover;
-    color: $button-color--hover;
-  }
+// We only need to define the properties we need to overwrite
+@mixin theme {
+  --tf-legacy-button-background: #eee;
+  --tf-legacy-button-background--focus: white;
+  --tf-legacy-button-background--hover: #e2e2e2;
+  --tf-legacy-button-border: solid 1px #d3d3d3;
+  --tf-legacy-button-border-color: #d3d3d3;
+  --tf-legacy-button-border-color--focus: #31609e;
+  --tf-legacy-button-border-color--hover: transparent;
+  --tf-legacy-button-border-radius: 4px;
+  --tf-legacy-button-color: #505050;
+  --tf-legacy-button-color--focus: #31609e;
+  --tf-legacy-button-color--hover: #505050;
+  --tf-legacy-button-primary-text: currentColor;
+  --tf-legacy-field-background: white;
+  --tf-legacy-field-background-secondary: #F0F0F0;
+  --tf-legacy-field-border: 1px solid #8c8f94;
+  --tf-legacy-field-border-color: #8c8f94;
+  --tf-legacy-field-border-color-faded: rgba(140, 143, 148, 0.5);
+  --tf-legacy-field-editor-border: 2px solid rgba(0, 0, 0, 0.2);
+  --tf-legacy-field-focus-color: #4b84ce;
+  --tf-legacy-field-padding: 0 12px;
+  --tf-legacy-field-padding-horizontal: 12px;
+  /**
+   * Without unit, the height of .tf-dynamic-text-input is an invalid calc()
+   * and falls back to auto, which is how it always rendered in this context
+   */
+  --tf-legacy-field-padding-vertical: 0;
+  --tf-legacy-global-context-destructive: #CC1818;
+  --tf-legacy-global-theme-color-lighter-05: #E2E7FF;
+  --tf-legacy-global-theme-gray-30: #8c8f94;
+  --tf-legacy-global-theme-gray-40: #7d8690;
+  --tf-legacy-label-spacer: 6px;
+  --tf-legacy-section-background: #fff;
+  --tf-legacy-section-border: 1px solid #a7b1bb;
 }

@@ -4,7 +4,6 @@
   --tf-dynamic-pill-bg: var(--tui-theme-primary-subtlest, rgba(99, 102, 241, 0.12));
   --tf-dynamic-pill-fg: var(--tui-theme-primary-strong, #4338ca);
   --tf-dynamic-pill-accent: var(--tui-theme-primary-base, #6366f1);
-  --tf-dynamic-pill-bg-selected: var(--tui-theme-primary-subtle, rgba(99, 102, 241, 0.25));
 
   display: inline-flex;
   align-items: center;
@@ -67,18 +66,7 @@
     }
   }
 
-  // Selected state (ProseMirror adds this class when atom is NodeSelection'd)
-  .ProseMirror-selectednode & {
-    background: var(--tf-dynamic-pill-bg-selected);
-    outline: 2px solid var(--tf-dynamic-pill-accent);
-    outline-offset: 1px;
-  }
-
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
-
-    .ProseMirror-selectednode & {
-      outline-color: Highlight;
-    }
   }
 }

@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 // Collapsible panels on TUI Accordion: the item carries border, radius and
 // surface; these rules lay out the header row around TUI's trigger, and the
 // footer beneath the content panel

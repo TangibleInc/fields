@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 // Tabbed sections on TUI Tabs (underline). The container carries the surface
 // and border; the header is a flex row holding TUI's tablist and, for the tab
 // repeater, the item actions
@@ -102,7 +104,7 @@ $tab-content-inset: 32px;
 
     .tf-switch-label {
       width: fit-content;
-      height: $field-height;
+      height: var(--tui-control-height-md, 40px);
 
       .tf-switch-element,
       .tf-switch-element-selected {

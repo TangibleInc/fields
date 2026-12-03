@@ -1,3 +1,6 @@
+@use 'sass:map';
+@use '../../../contexts/legacy' as *;
+
 .tf-button-primary,
 .tf-button-action,
 .tf-button-danger {
@@ -26,7 +29,7 @@
 }
 
 .tf-button-primary {
-  background-color: $button-primary-color;
+  background-color: var(--tui-theme-primary-base, #4b84ce);
   color: $button-primary-text;
 }
 
@@ -69,7 +72,7 @@
 }
 
 .tf-button-text-primary {
-  color: $button-primary-color;
+  color: var(--tui-theme-primary-base, #4b84ce);
 }
 
 /**
@@ -84,7 +87,7 @@
  * --_bg variable, so pinning background directly would disable hover.
  */
 button.tui-button.is-theme-secondary.is-style-outline {
-  --tui-button-bg: #{$field-background};
+  --tui-button-bg: var(--tui-input-bg, var(--tui-color-bg-surface));
 }
 
 /* Icons */
@@ -95,18 +98,18 @@ $icons: (
 );
 
 @each $icon in $icons {  
-  .tf-button-icon-#{map-get($icon, 'name')} {
+  .tf-button-icon-#{map.get($icon, 'name')} {
     display: flex;
     cursor: pointer;
     justify-content: center;
     align-items: center;
-    width: $field-height;
-    height: $field-height;
+    width: var(--tui-control-height-md, 40px);
+    height: var(--tui-control-height-md, 40px);
     background: transparent;
     border: none;
 
     &::after {
-      content: map-get($icon, 'icon');
+      content: map.get($icon, 'icon');
     }
   }
 }

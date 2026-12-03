@@ -1,18 +1,3 @@
-# Unreleased
-
-- **@tangible/ui 0.2.35 → 0.2.53.** Visible changes:
-    - Button groups (SegmentedControl) are now as tall as the context's control height overall: wp 42 → 32px, default 56 → 40px. Elementor (30px) and Beaver Builder (38px) are unchanged. Disabled or read-only groups mute the unselected labels instead of fading the whole group.
-    - Disabled radios and checkboxes mute their label and description, and only the box dims.
-    - Repeater move handles dim the arrow that can't move. Icon-button tooltips close on click and don't open on touch tap.
-    - Small shifts: the password field's reveal icon is 12.5% larger, multi-select chips are a slightly darker grey, and the default context's muted text is darker (`#606876`).
-
-- **New field type: `password`** — stored secrets (API keys, tokens) that never reach the browser. Renders TUI's `SecretInput`.
-    - The server sends `value_is_set` (a boolean), never the value. A `value` passed to the field is dropped with a warning, and `render_field()` does not call the fetch callback for it at all.
-    - While a value is stored and nothing has been typed, the input has no `name`, so the submission has no key for it. Save handlers must treat a missing key as "keep the stored value": an empty string means the field was submitted empty. WordPress's Settings API saves `null` for a missing option unless a `sanitize_callback` maps it back to the stored value.
-    - `locked` marks a value defined outside the screen (a `wp-config.php` constant): read-only, with an explanation, and never submitted.
-    - Top-level only. A repeater, a group, tab or accordion that is not `uncontrolled`, and dynamic value settings save their subfields as one value and cannot leave one out, so a password subfield there is dropped with a warning, at any depth (an `uncontrolled` group inside a repeater still saves into the repeater).
-    - A `placeholder` applies only while nothing is stored; once a value is, the set-state text (`labels.valueSet`) shows instead. Every string the field renders or exposes to assistive technology is overridable via `labels` for i18n.
-
 # 20250107
 
 - Dependent attributes

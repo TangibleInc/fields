@@ -1,3 +1,6 @@
+@use '../../legacy' as *;
+@use '../common-variables' as *;
+
 .tf-editor {
     .ProseMirror-menubar-wrapper {
         position: relative;

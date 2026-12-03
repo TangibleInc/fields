@@ -107,6 +107,18 @@ export const withGlobalCss: Decorator = (Story, context) => {
     return []
   }, [isDocsView, mode, resolvedColorMode])
 
+  // WordPress prints its admin styles before plugin styles, so they lose ties
+  useEffect(() => {
+    const links = externalStyles.map(stylesheet => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = stylesheet
+      return link
+    })
+    document.head.prepend(...links)
+    return () => links.forEach(link => link.remove())
+  }, [externalStyles.join()])
+
   useEffect(() => {
     if (isDocsView) return
 
@@ -140,9 +152,6 @@ export const withGlobalCss: Decorator = (Story, context) => {
 
   return (
     <div className={wrapperClasses.join(' ')}>
-      {externalStyles.map((stylesheet) => (
-        <link key={stylesheet} rel="stylesheet" href={stylesheet} />
-      ))}
       <Story />
     </div>
   )

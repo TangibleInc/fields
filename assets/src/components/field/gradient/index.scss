@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-gradient-container {
   position: relative;
   display: flex;
@@ -38,5 +40,5 @@
   cursor: pointer;
   padding: $field-padding;
   align-items: center;
-  height: $field-height;
+  height: var(--tui-control-height-md, 40px);
 }

@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-text {
   display: flex; 
   flex-direction: column;

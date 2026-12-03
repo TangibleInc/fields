@@ -225,7 +225,7 @@ const DynamicEditor = ({
         <input {...inputProps} type="hidden" value={value} />
         <input
           type="text"
-          className="tf-dynamic-text-input"
+          className="tf-dynamic-replace-input"
           value={value}
           onChange={e => onChange(e.target.value)}
           readOnly={readOnly}

@@ -1,3 +1,5 @@
+@use '../../contexts/legacy' as *;
+
 .tf-conditional-group-actions {
   display: flex;
   align-items: center;

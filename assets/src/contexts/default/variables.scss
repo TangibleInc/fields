@@ -1,97 +1,71 @@
 // spacers
-$global-spacer-xs: 4px;
-$global-spacer-sm: 8px;
-$global-spacer-xxs: 4px;
-$global-spacer-xs: 6px;
 $global-spacer-sm: 8px;
 $global-spacer-md: 12px;
 $global-spacer-lg: 16px;
-$global-spacer-xl: 20px;
 
 // colors
-$global-theme-color: #4b84ce;
-$global-theme-color-darker-10: #31609e;
-$global-theme-color-lighter-05: #E2E7FF;
+$global-theme-color-lighter-05: var(--tf-legacy-global-theme-color-lighter-05, var(--tui-theme-primary-subtlest));
 
-$global-theme-gray-00: #fff;
-$global-theme-gray-10: #c6cdd6;
-$global-theme-gray-20: #a7b1bb;
-$global-theme-gray-30: #8c8f94;
-$global-theme-gray-40: #7d8690;
-$global-theme-gray-50: #62656A;
-$global-theme-gray-60: #3D4751;
-$global-theme-gray-70: #2c333a;
-$global-theme-gray-80: #23282d;
-$global-theme-gray-90: #181b20;
-$global-theme-gray-100: #101517;
+$global-theme-gray-30: var(--tf-legacy-global-theme-gray-30, var(--tui-color-divider));
+$global-theme-gray-40: var(--tf-legacy-global-theme-gray-40, var(--tui-color-fg-muted));
 
 $global-border-radius: 2px;
 
-$global-context-destructive: #CC1818;
+$global-context-destructive: var(--tf-legacy-global-context-destructive, var(--tui-theme-danger-base));
 
-$field-padding-vertical: $global-spacer-xs;
-$field-padding-horizontal: $global-spacer-sm; 
-$field-padding: $field-padding-vertical $field-padding-horizontal;
-$field-height: var(--tui-control-height-md, 40px);
+$field-padding-vertical: var(--tf-legacy-field-padding-vertical, 6px);
+$field-padding-horizontal: var(--tf-legacy-field-padding-horizontal, 8px);
+$field-padding: var(--tf-legacy-field-padding, 6px 8px);
 $field-width: 100%;
 $field-border-width: 1px;
 $field-border-style: solid;
-$field-border-color: $global-theme-gray-30;
-$field-border: $field-border-width $field-border-style $field-border-color;
+$field-border-color: var(--tf-legacy-field-border-color, var(--tui-color-border-control));
+$field-border-color-faded: var(--tf-legacy-field-border-color-faded, var(--tui-color-border));
+$field-border: var(--tf-legacy-field-border, var(--tui-border-width) solid var(--tui-color-border-control));
 $field-border-radius: $global-border-radius;
-$field-background: white;
-$field-background-secondary: #F0F0F0;
-$field-focus-color: $global-theme-color;
-$field-font-size: inherit;
+$field-background: var(--tf-legacy-field-background, var(--tui-color-bg-surface));
+$field-background-secondary: var(--tf-legacy-field-background-secondary, var(--tui-color-fill-subtle));
+$field-focus-color: var(--tf-legacy-field-focus-color, var(--tui-theme-primary-base));
+$field-font-size: var(--tf-legacy-field-font-size, inherit);
 $field-font-style: inherit;
 $field-font-weight: inherit;
 $field-font-color: inherit;
 $field-placeholder-color: initial;
-$field-box-shadow: unset;
+$field-box-shadow: var(--tf-legacy-field-box-shadow, unset);
 
-$label-font-size: inherit;
+$label-font-size: var(--tf-legacy-label-font-size, inherit);
 $label-font-style: inherit;
-$label-font-weight: inherit;
+$label-font-weight: var(--tf-legacy-label-font-weight, inherit);
 $label-font-color: inherit;
 $label-text-transform: inherit;
-$label-spacer: var(--tui-spacing-xs);
+$label-spacer: var(--tf-legacy-label-spacer, var(--tui-spacing-xs));
 
-$description-font-size: inherit;
-$description-font-style: inherit;
-$description-font-weight: inherit;
-$description-font-color: inherit;
-$description-margin-top: var(--tui-spacing-xs);
 $description-margin-bottom: revert;
 
-$button-background: white;
-$button-border-color: #d3d3d3;
-$button-border-type: solid;
-$button-border-size: 1px;
-$button-border: $button-border-type $button-border-size $button-border-color;
-$button-border-radius: 4px;
-$button-color: #505050;
-$button-padding: 0 12px;
-$button-height: 32px;
-$button-primary-color: var(--tui-theme-primary-base, #{$global-theme-color});
-$button-primary-text: inherit;
+$button-background: var(--tf-legacy-button-background, var(--tui-color-bg-surface));
+$button-border-color: var(--tf-legacy-button-border-color, var(--tui-color-border));
+$button-border-size: var(--tf-legacy-button-border-size, 1px);
+$button-border: var(--tf-legacy-button-border, var(--tui-border-width) solid var(--tui-color-border));
+$button-border-radius: var(--tf-legacy-button-border-radius, var(--tui-button-radius, var(--tui-radius-sm)));
+$button-color: var(--tf-legacy-button-color, var(--tui-color-fg-secondary));
+$button-padding: var(--tf-legacy-button-padding, 0 12px);
+$button-height: var(--tf-legacy-button-height, 32px);
+$button-primary-text: var(--tf-legacy-button-primary-text, var(--tui-theme-primary-on-base));
 
-$button-background--hover: white;
-$button-border-color--hover: $global-theme-color-darker-10;
-$button-color--hover: $global-theme-color-darker-10;
+$button-background--hover: var(--tf-legacy-button-background--hover, var(--tui-color-bg-surface));
+$button-border-color--hover: var(--tf-legacy-button-border-color--hover, var(--tui-theme-primary-strong));
+$button-color--hover: var(--tf-legacy-button-color--hover, var(--tui-theme-primary-strong));
 
-$button-background--focus: white;
-$button-border-color--focus: $global-theme-color-darker-10;
-$button-color--focus: $global-theme-color-darker-10;
+$button-background--focus: var(--tf-legacy-button-background--focus, var(--tui-color-bg-surface));
+$button-border-color--focus: var(--tf-legacy-button-border-color--focus, var(--tui-theme-primary-strong));
+$button-color--focus: var(--tf-legacy-button-color--focus, var(--tui-theme-primary-strong));
 
 $section-padding: $global-spacer-sm $global-spacer-md;
-$section-border-width: 1px;
-$section-border-style: solid;
-$section-border-color: $global-theme-gray-20;
-$section-border: $section-border-width $section-border-style $section-border-color;
-$section-border-radius: $global-border-radius;
-$section-background: #fff;
+$section-border: var(--tf-legacy-section-border, var(--tui-border-width) solid var(--tui-color-border));
+$section-border-radius: var(--tf-legacy-section-border-radius, $global-border-radius);
+$section-background: var(--tf-legacy-section-background, var(--tui-color-bg-surface));
 
-$popover-index: 900;
+$popover-index: var(--tf-legacy-popover-index, 900);
 
 // Field specific variables
 $dimensions-number-group-width: 300px;

@@ -1,6 +1,6 @@
-@import './base/index.scss';
-@import './conditional/index.scss';
-@import './field/index.scss';
-@import './repeater/index.scss';
-@import './dynamic/index.scss';
-@import '../deprecated/index.scss';
+@use './base';
+@use './conditional';
+@use './field';
+@use './repeater';
+@use './dynamic';
+@use '../deprecated';

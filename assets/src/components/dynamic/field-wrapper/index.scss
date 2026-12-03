@@ -1,3 +1,5 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-dynamic-field-wrapper.tf-dynamic-wrapper {
 
   // Replace-mode value bar (standalone / buttons-outside): the whole field
@@ -7,7 +9,7 @@
     display: flex;
     align-items: center;
     flex: 1 1 auto;
-    min-height: $field-height;
+    min-height: var(--tui-control-height-md, 40px);
     padding: var(--tui-spacing-xxs) $field-padding-horizontal;
     box-sizing: border-box;
     background: var(--tui-theme-primary-subtlest, rgba(99, 102, 241, 0.12));
@@ -43,11 +45,21 @@
   }
 
   // Replace-mode empty state: the readOnly input inside the group goes flush
-  .tf-dynamic-group .tf-dynamic-text-input {
+  .tf-dynamic-group .tf-dynamic-text-input,
+  .tf-dynamic-group .tf-dynamic-replace-input {
     flex: 1 1 auto;
     border: none;
     background: transparent;
     outline: none;
     min-width: 0;
+  }
+
+  // Selector needs to be specific enough to beat WordPress admin forms.css
+  .tf-dynamic-group .tf-dynamic-replace-input {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: inherit;
   }
 }

@@ -1,77 +1,41 @@
-@import '../default/variables.scss';
+// We only need to define the properties we need to overwrite
+@mixin theme {
+  --tf-legacy-button-background: #2c333a;
+  --tf-legacy-button-background--focus: white;
+  --tf-legacy-button-background--hover: #131a22;
+  --tf-legacy-button-border: solid 2px transparent;
+  --tf-legacy-button-border-color: transparent;
+  --tf-legacy-button-border-color--focus: var(--fl-builder-accent-color, #00a0d2);
+  --tf-legacy-button-border-color--hover: #d3d3d3;
+  --tf-legacy-button-border-radius: 2px;
+  --tf-legacy-button-border-size: 2px;
+  --tf-legacy-button-color: #a7b1bb;
+  --tf-legacy-button-color--focus: #a7b1bb;
+  --tf-legacy-button-color--hover: #a7b1bb;
+  --tf-legacy-button-height: 33px;
+  --tf-legacy-button-primary-text: currentColor;
+  --tf-legacy-field-background: #181b20;
+  --tf-legacy-field-background-secondary: #F0F0F0;
+  --tf-legacy-field-border: 1px solid transparent;
+  --tf-legacy-field-border-color: transparent;
+  --tf-legacy-field-border-color-faded: rgba(0, 0, 0, 0.5);
+  --tf-legacy-field-box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.12);
+  --tf-legacy-field-focus-color: var(--fl-builder-accent-color, #00a0d2);
+  --tf-legacy-field-padding: 0 12px;
+  --tf-legacy-field-padding-horizontal: 12px;
+  --tf-legacy-field-padding-vertical: 0px;
+  --tf-legacy-global-context-destructive: #CC1818;
+  --tf-legacy-global-theme-color-lighter-05: #99E7FF;
+  --tf-legacy-global-theme-gray-30: #8c8f94;
+  --tf-legacy-global-theme-gray-40: #7d8690;
+  --tf-legacy-popover-index: 9000000;
+  --tf-legacy-section-background: #181b20;
+  --tf-legacy-section-border: 1px solid #23282d;
+  --tf-legacy-section-field-border-color: #7d8690;
 
-// We only need to define the variables we need to overwrite
-$section-background: $global-theme-gray-90;
-$field-border-color: #64666a;
-$field-border: $field-border-width $field-border-style $field-border-color;
-$field-background: #181b20;
-$field-focus-color: $global-theme-color;
-
-$button-color: $global-theme-gray-20;
-$button-background: $global-theme-gray-70;
-
-$button-background--hover: #131a22;
-$button-border-color--hover: $button-border-color;
-$button-color--hover: $button-color;
-
-$button-background--focus: white;
-$button-border-color--focus: $global-theme-color;
-$button-color--focus: $button-color;
-
-@import './common-variables.scss';
-@import '../default/mixins.scss';
-@import './common-mixins.scss';
-
-// We only need to defined the mixins we need to overwrite
-@mixin button {
-  background: $button-background;
-  border: $button-border;
-  border-radius: $button-border-radius;
-  color: $button-color;
-  fill: $button-color;
-  padding: $button-padding;
-  height: calc(#{$button-height} - #{$button-border-size *  2}); // Remove border
-  cursor: pointer;
-  box-shadow: $button-box-shadow;
-  font-family: var(--fl-builder-font-family);
-  font-size: $button-font-size;
-  font-style: normal;
-  font-weight: $button-font-weight;
-  line-height: 1;
-  margin: 0;
-  padding: 0 $global-spacer-lg;
-  text-align: center;
-  transition-property: background-color,width;
-  transition-duration: .2s;
-  
-  &:hover {
-    background: $button-background--hover;
-    border-color: $button-border-color--hover;
-    color: $button-color--hover;
-  }
-  &:focus {
-    background: $button-background--focus;
-    border-color: $button-border-color--focus;
-    color: $button-color--focus;
+  .tf-dynamic-text-input > .cm-editor {
+    & .cm-line{
+      caret-color: white;
+    }
   }
 }
-
-@mixin section {
-  border-radius: $section-border-radius;
-  background: $section-background;
-  box-shadow: $field-box-shadow;
-  
-  input, select {
-    box-shadow: unset;
-    border-color: #7d8690 !important;
-  }
-}
-
-$beaver-text-color: white;
-
-.tf-dynamic-text-input > .cm-editor {
-  & .cm-line{
-    caret-color: white;
-  }
-}
-

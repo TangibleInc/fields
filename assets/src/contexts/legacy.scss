@@ -1,0 +1,8 @@
+/**
+ * Variables and mixins of the legacy theme
+ *
+ * Contexts set $context with `@use '../legacy' with (...)`, before loading
+ * the components: Sass only accepts with () on the first load
+ */
+@forward 'default/variables';
+@forward 'default/mixins';

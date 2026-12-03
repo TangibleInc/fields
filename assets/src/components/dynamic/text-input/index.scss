@@ -1,7 +1,9 @@
+@use '../../../contexts/legacy' as *;
+
 .tf-dynamic-text-input {
   @include field;
-  height: calc(#{$field-height} - #{$field-padding-vertical * 2});
-  width: calc(#{$field-width} - #{$field-padding-horizontal * 2});
+  height: calc(var(--tui-control-height-md, 40px) - $field-padding-vertical * 2);
+  width: calc($field-width - $field-padding-horizontal * 2);
 
   &:focus-within {
     border-color: $field-focus-color;
@@ -78,7 +80,7 @@
   > .tf-dynamic-text-input {
     width: 100%;
     padding-right: 25px;
-    min-height: $field-height;
+    min-height: var(--tui-control-height-md, 40px);
     box-sizing: border-box;
     border-color: var(--tui-input-border, var(--tui-color-border));
     border-radius: var(--tui-input-radius, var(--tui-radius-md));
