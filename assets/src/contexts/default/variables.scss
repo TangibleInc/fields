@@ -14,7 +14,7 @@ $global-border-radius: 2px;
 $global-context-destructive: var(--tf-legacy-global-context-destructive, var(--tui-theme-danger-base));
 
 $field-padding-vertical: var(--tf-legacy-field-padding-vertical, 6px);
-$field-padding-horizontal: var(--tf-legacy-field-padding-horizontal, 8px); 
+$field-padding-horizontal: var(--tf-legacy-field-padding-horizontal, 8px);
 $field-padding: var(--tf-legacy-field-padding, 6px 8px);
 $field-width: 100%;
 $field-border-width: 1px;
@@ -50,7 +50,7 @@ $button-border-radius: var(--tf-legacy-button-border-radius, var(--tui-button-ra
 $button-color: var(--tf-legacy-button-color, var(--tui-color-fg-secondary));
 $button-padding: var(--tf-legacy-button-padding, 0 12px);
 $button-height: var(--tf-legacy-button-height, 32px);
-$button-primary-text: var(--tf-legacy-button-primary-text, var(--tui-color-fg-on-accent));
+$button-primary-text: var(--tf-legacy-button-primary-text, var(--tui-theme-primary-on-base));
 
 $button-background--hover: var(--tf-legacy-button-background--hover, var(--tui-color-bg-surface));
 $button-border-color--hover: var(--tf-legacy-button-border-color--hover, var(--tui-theme-primary-strong));
