@@ -45,11 +45,21 @@
   }
 
   // Replace-mode empty state: the readOnly input inside the group goes flush
-  .tf-dynamic-group .tf-dynamic-text-input {
+  .tf-dynamic-group .tf-dynamic-text-input,
+  .tf-dynamic-group .tf-dynamic-replace-input {
     flex: 1 1 auto;
     border: none;
     background: transparent;
     outline: none;
     min-width: 0;
+  }
+
+  // Selector needs to be specific enough to beat WordPress admin forms.css
+  .tf-dynamic-group .tf-dynamic-replace-input {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: inherit;
   }
 }

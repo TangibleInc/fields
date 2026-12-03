@@ -32,7 +32,7 @@
     // Composed controls (color, date, number…) own their chrome — the group
     // is just the layout row. The group only keeps its own border/surface
     // for the text-replace input and the dynamic pill bar, which have none.
-    &:not(:has(.tf-dynamic-text-input)):not(:has(.tf-dynamic-value-display)) {
+    &:not(:has(.tf-dynamic-text-input, .tf-dynamic-replace-input)):not(:has(.tf-dynamic-value-display)) {
       border: none;
       background: transparent;
       box-shadow: none;
