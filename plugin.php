@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tangible Fields
  * Description: React-based custom fields library
- * Version: 2026.11.30
+ * Version: 2026.12.03
  */
 use tangible\updater;
 
