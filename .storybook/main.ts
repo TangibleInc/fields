@@ -52,7 +52,15 @@ const config: StorybookConfig = {
   core: {
     builder: '@storybook/builder-vite',
     disableTelemetry: true
-  }
+  },
+  storySorts: [{
+    order: [
+      'Features',
+      'JavaScript API',
+      ['Render', 'Events', 'Store', 'Custom types', 'Helpers'],
+      '*'
+    ]
+  }]
 }
 
 export default config
