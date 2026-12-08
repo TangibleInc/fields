@@ -42,7 +42,7 @@ jobs:
       - name: Install dependencies
         run: bun install
       - name: Install playwright
-        run: bun playwright install
+        run: bun playwright install chromium --only-shell
       - name: PHPUnit
         run: bun run test:${{ matrix.php }}
       - name: End to end
