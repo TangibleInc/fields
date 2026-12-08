@@ -25,8 +25,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Set up Docker
-        uses: docker/setup-docker-action@v4
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -43,10 +41,24 @@ jobs:
         run: bun install
       - name: Install playwright
         run: bun playwright install
+      # Saved automatically at the end of the job when no cache exists for this key
+      # @see https://github.com/actions/cache
+      - name: Docker - Cache
+        id: docker-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/docker-cache.tar.zst
+          key: wp-env-docker-php${{ matrix.php }}-${{ hashFiles('.wp-env.json', 'bun.lockb') }}
+          restore-keys: wp-env-docker-php${{ matrix.php }}-
+      - name: Docker - Load cache
+        run: .github/scripts/docker-cache.sh load
       - name: PHPUnit
         run: bun run test:${{ matrix.php }}
       - name: End to end
         run: bun run e2e
+      - name: Docker - Archive cache
+        if: steps.docker-cache.outputs.cache-hit != 'true'
+        run: .github/scripts/docker-cache.sh save
   jest:
     name: 'Jest'
     timeout-minutes: 5
