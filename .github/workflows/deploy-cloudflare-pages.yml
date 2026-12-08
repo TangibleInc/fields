@@ -17,8 +17,6 @@ jobs:
     steps:
       # Manual Checkout
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       # Set up Node
       - uses: actions/setup-node@v4
         with:
