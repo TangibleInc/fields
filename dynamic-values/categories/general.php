@@ -18,17 +18,13 @@ $fields->register_dynamic_value([
       ? $settings['date_type']
       : 'now';
 
-    if ( $date_type === 'now' ) $date = tangible\date()->now();
-    else {
-      /**
-       * As the custom date will set by the user from the UI, we assume
-       * that it uses site timezone and not UTC
-       */
-      $date = tangible\date( 
-        $settings['custom_date_picker'] ?? 'now',
-        wp_timezone_string()
-      );
-    }
+    /**
+     * As the custom date will set by the user from the UI, we assume
+     * that it uses site timezone and not UTC
+     */
+    $date = $fields->create_date(
+      $date_type === 'now' ? 'now' : ( $settings['custom_date_picker'] ?? 'now' )
+    );
 
     /**
      * We need this filter because other plugin adds custom values

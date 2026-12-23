@@ -37,23 +37,18 @@ $fields->dynamic_values_date_helper = [
       ]
     ]
   ],
-  'render' => function(int $timestamp, array $settings) {
+  'render' => function(int $timestamp, array $settings) use($fields) {
 
     if( empty($timestamp) ) return '';
-
-    // @see https://github.com/TangibleInc/framework/tree/main/date
-    $date = tangible\date()
-      ->fromTimestamp($timestamp)
-      ->setTimezone(
-        $settings['date_timezone'] !== 'utc' 
-          ? wp_timezone_string()
-          : 'utc'
-      );
 
     $format = $settings['date_format'] === 'custom' 
       ? $settings['custom_date_format'] 
       : get_option('date_format') . ' ' . get_option('time_format');
 
-    return $date->format($format);
+    return $fields->format_date(
+      $timestamp,
+      $format,
+      $settings['date_timezone'] !== 'utc' ? wp_timezone_string() : 'UTC'
+    );
   }
 ];

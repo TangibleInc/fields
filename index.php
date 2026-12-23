@@ -26,12 +26,10 @@ endif;
 
   function load() {
 
-    // Parent plugin is expected to load framework
-    if (!class_exists('tangible\\framework')) return;
-
     $fields = $this;
     tangible_fields( $fields );
 
+    require_once __DIR__ . '/standalone.php';
     require_once __DIR__ . '/dynamic-values/index.php';
     require_once __DIR__ . '/fields/index.php';
     require_once __DIR__ . '/elements/index.php';

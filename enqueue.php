@@ -1,5 +1,4 @@
 <?php
-use tangible\framework;
 
 defined('ABSPATH') or die();
 
@@ -50,7 +49,7 @@ $fields->enqueue = function(array $config = []) use($fields) {
 
     wp_enqueue_style(
       'tangible-fields-' . $context,
-      framework\module_url( '/assets', __FILE__ ) . '/build/' . $context . '/index.min.css',
+      $fields->asset_url( '/build/' . $context . '/index.min.css' ),
       [],
       $fields->version
     );
@@ -58,14 +57,14 @@ $fields->enqueue = function(array $config = []) use($fields) {
 
   wp_enqueue_style(
     'tangible-fields-tui',
-    framework\module_url( '/assets', __FILE__ ) . '/build/all.unlayered.min.css',
+    $fields->asset_url( '/build/all.unlayered.min.css' ),
     [],
     $fields->version
   );
 
   wp_enqueue_script(
     'tangible-fields',
-    framework\module_url( '/assets', __FILE__ ) . '/build/index.min.js',
+    $fields->asset_url( '/build/index.min.js' ),
     [ 'wp-element', 'react-jsx-runtime' ],
     $fields->version,
     true
