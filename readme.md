@@ -4,7 +4,7 @@ React-based form fields library
 
 ## Use in a plugin
 
-To use the module inside the plugin, you need to update your composer.json. It's required to add the framework in the repositories list as well even if your project dosen't use it directly, because it's used by the fields module and [repositories needs to be defined at the root](https://getcomposer.org/doc/04-schema.md#repositories):
+To use the module inside the plugin, you need to update your composer.json. The fields module needs the [framework](https://github.com/tangibleinc/framework), but doesn't install it for you, so require both:
 ```json
 {
   "repositories": [
@@ -18,7 +18,8 @@ To use the module inside the plugin, you need to update your composer.json. It's
     }
   ],
   "require": {
-    "tangible/fields": "dev-main"
+    "tangible/fields": "dev-main",
+    "tangible/framework": "dev-main"
   },
   "minimum-stability": "dev"
 }
@@ -30,13 +31,14 @@ The module can then be installed in your project using:
 composer install
 ```
 
-The module needs to be manually required in your code:
+The modules need to be manually required in your code, the framework first. Without the framework, the fields module doesn't load:
 
 ```php
+require_once __DIR__ . '/vendor/tangible/framework/index.php';
 require_once __DIR__ . '/vendor/tangible/fields/index.php';
 ```
 
-You can then access the module from anywhere using this function:
+After the `plugins_loaded` action, you can access the module from anywhere using this function:
 ```php
 $fields = tangible_fields();
 ```
@@ -150,7 +152,7 @@ npm run start
 
 This uses [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/), which requires Docker to be installed. There are instructions available for installing Docker on [Windows](https://docs.docker.com/desktop/install/windows-install/), [macOS](https://docs.docker.com/desktop/install/mac-install/), and [Linux](https://docs.docker.com/desktop/install/linux-install/).
 
-Visit [http://localhost:8888](http://localhost:8888) to see the dev site (default user `admin` with `password`); and [http://localhost:8889](http://localhost:8880) for the test site, whose database is cleared on every run.
+Visit [http://localhost:8888](http://localhost:8888) to see the dev site (default user `admin` with `password`); and [http://localhost:8889](http://localhost:8889) for the test site, whose database is cleared on every run.
 
 Before running tests, install PHPUnit as a dev dependency using Composer in the container.
 
@@ -277,6 +279,4 @@ It also enqueue our JavaScript dependencies, which will use this span to render 
 
 ## References
 
-For the complete list of field types and the associated syntax, see documentation on [this site](https://develop.tangible.one/sites/fields/wp-admin/admin.php?page=tangible-field-example-settings).
-
-This is not ideal and we will try to move back the documentation in the module at some point.
+For the field types and the associated syntax, see the [examples in the repository](https://github.com/TangibleInc/fields/tree/main/example/templates/fields).
